@@ -27,7 +27,8 @@ def calistir(komut, **kw):
 
 def api(yol, yontem="GET", veri=None, ham=None, icerik="application/json"):
     jeton = (Path.home() / ".gh_tok").read_text().strip()
-    istek = urllib.request.Request("https://api.github.com" + yol, method=yontem)
+    tam = yol if yol.startswith("http") else ("https://api.github.com" + yol)
+    istek = urllib.request.Request(tam, method=yontem)
     istek.add_header("Authorization", "token " + jeton)
     istek.add_header("Accept", "application/vnd.github+json")
     istek.add_header("User-Agent", "obrix-yayinla")
@@ -83,7 +84,7 @@ def main() -> int:
     for v in rel.get("assets", []):
         if v["name"] == apk.name:
             api(f"/repos/{REPO}/releases/assets/{v['id']}", "DELETE")
-    durum, v = api(f"/repos/{REPO}/releases/{rel['id']}/assets?name={apk.name}", "POST",
+    durum, v = api(f"https://uploads.github.com/repos/{REPO}/releases/{rel['id']}/assets?name={apk.name}", "POST",
                    ham=apk.read_bytes(), icerik="application/vnd.android.package-archive")
     if durum >= 400:
         print("Varlık yükleme hatası:", durum, v)
@@ -102,7 +103,7 @@ def main() -> int:
     calistir(["python3", "tools/guncelleme_imzala.py", str(tdir / "taslak.json"),
               "keys/guncelleme-ozel.pem", "update.json"])
     # update.json'u da Release'e ekle (releases/latest/download/update.json kaynağı)
-    durum, gunc = api(f"/repos/{REPO}/releases/{rel['id']}/assets?name=update.json", "POST",
+    durum, gunc = api(f"https://uploads.github.com/repos/{REPO}/releases/{rel['id']}/assets?name=update.json", "POST",
                       ham=(KOK / "update.json").read_bytes(), icerik="application/json")
     if durum >= 400:
         print("uyarı: update.json release varlığı yüklenemedi:", durum, gunc)

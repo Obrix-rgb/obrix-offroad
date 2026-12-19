@@ -101,9 +101,18 @@ def main() -> int:
     (tdir / "taslak.json").write_text(json.dumps(taslak, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     calistir(["python3", "tools/guncelleme_imzala.py", str(tdir / "taslak.json"),
               "keys/guncelleme-ozel.pem", "update.json"])
+    # update.json'u da Release'e ekle (releases/latest/download/update.json kaynağı)
+    durum, gunc = api(f"/repos/{REPO}/releases/{rel['id']}/assets?name=update.json", "POST",
+                      ham=(KOK / "update.json").read_bytes(), icerik="application/json")
+    if durum >= 400:
+        print("uyarı: update.json release varlığı yüklenemedi:", durum, gunc)
+    else:
+        print("update.json release varlığı:", gunc.get("browser_download_url"))
+
     calistir(["git", "add", "-A"])
     calistir(["git", "commit", "-m", f"Offroad {ad}: sürüm yayını (kod {kod})"])
-    calistir(["git", "push", "origin", "HEAD"])
+    calistir(["git", "push", "origin", "HEAD:main"])
+    calistir(["git", "push", "origin", "HEAD:master"])
     print("Bitti: update.json itildi →", url)
     return 0
 

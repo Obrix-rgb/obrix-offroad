@@ -8,7 +8,7 @@ APK'yı kullanıcı kendisi indirip kurar.
 | | |
 |---|---|
 | Paket | `dev.obrix.offroad` |
-| Sürüm | 1.0.0 (versionCode 10000) |
+| Sürüm | 1.0.1 (versionCode 10001) |
 | Min / hedef SDK | 26 / 34 |
 | Boyut | ~296 KB (arayüz + three.js gömülü) |
 | Görünüm | Yatay (landscape) |

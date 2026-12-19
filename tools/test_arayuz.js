@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+/* Arayüz smoke testi: sahte DOM + sahte WebGLRenderer ile uygulama.js'in tamamını çalıştırır.
+   Menü → oyun başlatma → kare döngüsü → duraklat/devam → harita değişimi → güncelleme kaplaması. */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+let gecen = 0, kalan = 0;
+function ok(ad, kosul, ek) {
+  if (kosul) { gecen++; console.log('  ✓ ' + ad + (ek ? ' — ' + ek : '')); }
+  else { kalan++; console.log('  ✗ ' + ad + (ek ? ' — ' + ek : '')); }
+}
+
+const KOK = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(KOK, 'app/assets/ui/index.html'), 'utf8');
+const HTML_IDLER = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+
+// ------------------------------------------------------------------ sahte DOM
+function ctx2d(sahip) {
+  const g = {
+    canvas: sahip, fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1, font: '', textAlign: '', textBaseline: '',
+    clearRect() {}, drawImage() {}, beginPath() {}, arc() {}, fill() {}, stroke() {}, fillRect() {}, strokeRect() {},
+    moveTo() {}, lineTo() {}, closePath() {}, putImageData() {}, fillText() {}, save() {}, restore() {},
+    translate() {}, rotate() {}, scale() {}, measureText() { return { width: 10 }; }
+  };
+  g.createImageData = (w, h) => ({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h });
+  g.getImageData = (x, y, w, h) => g.createImageData(w, h);
+  const grd = { addColorStop() {} };
+  g.createRadialGradient = () => grd; g.createLinearGradient = () => grd;
+  return g;
+}
+
+const elemanlar = {};
+function el(id) {
+  if (elemanlar[id]) return elemanlar[id];
+  const o = {
+    id, _sinif: new Set(), style: {}, dataset: {}, value: '', textContent: '', innerHTML: '',
+    children: [], handlers: {}, parentNode: null, width: 156, height: 156, hidden: false,
+    addEventListener(t, fn) { (o.handlers[t] || (o.handlers[t] = [])).push(fn); },
+    dispatch(t, e) { (o.handlers[t] || []).forEach(f => f(e || { preventDefault() { }, target: o, pointerId: 1 })); },
+    appendChild(c) { o.children.push(c); c.parentNode = o; return c; },
+    removeChild(c) { const i = o.children.indexOf(c); if (i >= 0) o.children.splice(i, 1); return c; },
+    get firstChild() { return o.children[0] || null; },
+    getBoundingClientRect() { return { left: 0, top: 0, width: 196, height: 118, right: 196, bottom: 118 }; },
+    setPointerCapture() { }, releasePointerCapture() { }, closest() { return null; },
+    getContext(t) { return t === '2d' ? ctx2d(o) : null; }
+  };
+  o.classList = {
+    add(c) { o._sinif.add(c); }, remove(c) { o._sinif.delete(c); },
+    toggle(c, f) { if (f === undefined) f = !o._sinif.has(c); if (f) o._sinif.add(c); else o._sinif.delete(c); return f; },
+    contains(c) { return o._sinif.has(c); }
+  };
+  elemanlar[id] = o;
+  return o;
+}
+for (const id of HTML_IDLER) el(id);
+// HTML'de başlangıçta gizli olanlar
+['m-tek', 'm-cok', 'hud', 'durak', 'ayar', 'guncelleme', 'lobi'].forEach(id => el(id).classList.add('gizli'));
+
+function dugme(dataset, sinif) {
+  const b = el('dugme_' + Math.random().toString(36).slice(2));
+  b.dataset = dataset || {};
+  if (sinif) b.classList.add(sinif);
+  return b;
+}
+const gruplar = {
+  '.m-sayfa': [el('m-ana'), el('m-tek'), el('m-cok')],
+  '[data-git]': [dugme({ git: 'm-tek' }), dugme({ git: 'm-cok' }), dugme({ git: 'm-ana' })],
+  '.harita-kart': [dugme({ harita: 'kar' }), dugme({ harita: 'camur' }), dugme({ harita: 'sehir' })],
+  '#modSec .seg-btn': [dugme({ mod: 'serbest' }), dugme({ mod: 'yaris' })],
+  '#renkSec .renk-nokta': [0, 1, 2, 3, 4, 5, 6].map(i => dugme({ renk: String(i) })),
+  '#ayarKalite .seg-btn': [dugme({ k: '0' }), dugme({ k: '1' }), dugme({ k: '2' })],
+  '#odaHaritaSec .seg-btn': [dugme({ harita: 'kar' }), dugme({ harita: 'camur' }), dugme({ harita: 'sehir' })],
+  '#odaModSec .seg-btn': [dugme({ mod: 'serbest' }), dugme({ mod: 'yaris' })]
+};
+gruplar['.harita-kart'][0].classList.add('secili');
+gruplar['#modSec .seg-btn'][0].classList.add('secili');
+gruplar['#renkSec .renk-nokta'][0].classList.add('secili');
+
+global.document = {
+  readyState: 'complete', hidden: false,
+  getElementById(id) {
+    if (!HTML_IDLER.has(id)) throw new Error('HTML’de olmayan id: ' + id);
+    return el(id);
+  },
+  querySelectorAll(sel) {
+    if (sel === '.m-sayfa:not(.gizli)') return gruplar['.m-sayfa'].filter(e => !e.classList.contains('gizli'));
+    if (!gruplar[sel]) throw new Error('tanımsız seçici: ' + sel);
+    return gruplar[sel];
+  },
+  querySelector(sel) { return global.document.querySelectorAll(sel)[0] || null; },
+  createElement(t) { const e = el('yeni_' + Math.random().toString(36).slice(2)); e.tag = t; return e; },
+  addEventListener() { }, removeEventListener() { }
+};
+global.window = global;
+global.devicePixelRatio = 2;
+global.innerWidth = 800; global.innerHeight = 380;
+global.addEventListener = function () { };
+global.localStorage = { _d: {}, getItem(k) { return this._d[k] === undefined ? null : this._d[k]; }, setItem(k, v) { this._d[k] = String(v); } };
+let raf = null;
+global.requestAnimationFrame = (cb) => { raf = cb; return 1; };
+global.cancelAnimationFrame = () => { };
+global.performance = { now: () => Date.now() };
+
+// ------------------------------------------------------------------ sahte THREE
+const T = require(path.join(KOK, 'app/assets/ui/three.min.js'));
+T.WebGLRenderer = function () {
+  this.shadowMap = { enabled: false, type: 0 };
+  this.setPixelRatio = () => { }; this.setSize = () => { }; this.render = () => { };
+  this.toneMapping = 0; this.toneMappingExposure = 1; this.outputColorSpace = '';
+};
+T.PMREMGenerator = function () {
+  this.fromScene = () => ({ texture: { isTexture: true }, dispose() { } });
+  this.dispose = () => { };
+};
+global.THREE = T;
+
+// ------------------------------------------------------------------ oyun dosyalarını yükle
+for (const f of ['fizik.js', 'ses.js', 'dunya.js', 'arac.js', 'efekt.js', 'ag.js', 'uygulama.js']) {
+  const kod = fs.readFileSync(path.join(KOK, 'app/assets/ui/oyun', f), 'utf8');
+  (0, eval)(kod + '\n//# kaynak=' + f);
+}
+
+function kare(n, baslangic) {
+  const t0 = baslangic || Date.now();
+  for (let i = 0; i < n; i++) {
+    const cb = raf; raf = null;
+    if (!cb) throw new Error('rAF yeniden kaydedilmedi (kare ' + i + ')');
+    cb(t0 + i * 16.7);
+  }
+}
+
+console.log('== Açılış');
+ok('menü açıldı', !el('menu').classList.contains('gizli') && el('hud').classList.contains('gizli'));
+ok('sürüm yazısı', /sürüm 1\.0\.0/.test(el('surumYazi').textContent), el('surumYazi').textContent);
+ok('yükleniyor kapandı', el('yukleniyor').classList.contains('gizli'));
+
+console.log('== Tek başına oyun');
+el('tekBasla').dispatch('click');
+ok('oyun ekranı', !el('hud').classList.contains('gizli') && el('menu').classList.contains('gizli'));
+kare(30);
+ok('kare döngüsü çalışıyor', true);
+ok('hız göstergesi', el('hizDeger').textContent !== '', el('hizDeger').textContent + ' km/s');
+// gaz bas
+el('gazAlan').dispatch('pointerdown', { preventDefault() { }, pointerId: 2 });
+kare(240);
+ok('gazla hızlanıyor', (+el('hizDeger').textContent) > 25, el('hizDeger').textContent + ' km/s, vites ' + el('vitesDeger').textContent);
+ok('devir çubuğu', /%/.test(el('devirDolgu').style.width), el('devirDolgu').style.width);
+el('gazAlan').dispatch('pointerup', { pointerId: 2 });
+kare(120);
+// direksiyon sürükle
+el('direksiyonAlan').dispatch('pointerdown', { preventDefault() { }, clientX: 196, pointerId: 3 });
+kare(60);
+ok('direksiyon topuzu sağa gitti', el('direksiyonTopuz').style.left !== '50%', el('direksiyonTopuz').style.left);
+el('direksiyonAlan').dispatch('pointerup', { pointerId: 3 });
+ok('direksiyon bırakınca ortada', el('direksiyonTopuz').style.left === '50%');
+// düğmeler
+el('kameraBtn').dispatch('click'); kare(5);
+el('kameraBtn').dispatch('click'); kare(5);
+el('kameraBtn').dispatch('click'); kare(5);
+ok('kamera modları değişiyor', true);
+el('vincBtn').dispatch('click'); kare(10);
+ok('vinç düğmesi aktif', el('vincBtn').classList.contains('aktif'));
+el('vincBtn').dispatch('click');
+el('kornaBtn').dispatch('pointerdown', { preventDefault() { } }); kare(3);
+el('kornaBtn').dispatch('pointerup', {});
+el('sifirlaBtn').dispatch('click'); kare(5);
+el('elFreniBtn').dispatch('pointerdown', { preventDefault() { } }); kare(20);
+el('elFreniBtn').dispatch('pointerup', {});
+el('frenAlan').dispatch('pointerdown', { preventDefault() { } }); kare(60);
+el('frenAlan').dispatch('pointerup', {});
+ok('sıfırlama ve pedallar çalıştı', true);
+
+console.log('== Duraklat / devam / yeniden');
+el('duraklatBtn').dispatch('click');
+ok('duraklat açıldı', !el('durak').classList.contains('gizli'));
+ok('duraklatma bilgisi', /Kar Geçidi/.test(el('durakBilgi').textContent), el('durakBilgi').textContent);
+kare(3);
+el('devamBtn').dispatch('click');
+ok('devam etti', el('durak').classList.contains('gizli'));
+el('duraklatBtn').dispatch('click');
+el('yenidenBtn').dispatch('click');
+kare(10);
+ok('yeniden başladı', el('durak').classList.contains('gizli') && !el('hud').classList.contains('gizli'));
+el('duraklatBtn').dispatch('click');
+el('menuyeBtn').dispatch('click');
+ok('ana menüye dönüldü', !el('menu').classList.contains('gizli') && el('hud').classList.contains('gizli'));
+
+console.log('== Harita: Çamur ve Şehir');
+for (const h of ['camur', 'sehir']) {
+  gruplar['.harita-kart'].forEach(k => k.dispatch('click'));
+  const kart = gruplar['.harita-kart'].find(k => k.dataset.harita === h);
+  kart.dispatch('click');
+  ok(h + ' kartı seçildi', kart.classList.contains('secili'));
+  el('tekBasla').dispatch('click');
+  kare(45);
+  ok(h + ' oyunu açıldı', !el('hud').classList.contains('gizli'));
+  el('duraklatBtn').dispatch('click'); el('menuyeBtn').dispatch('click');
+}
+
+console.log('== Meydan okuma modu');
+gruplar['.harita-kart'][0].dispatch('click');
+gruplar['#modSec .seg-btn'][1].dispatch('click');
+el('tekBasla').dispatch('click');
+kare(20);
+ok('yarış kutusu görünür', !el('yarisKutu').classList.contains('gizli'));
+ok('kapı bilgisi', /KAPI 0\//.test(el('kapiBilgi').textContent), el('kapiBilgi').textContent);
+ok('süre işliyor', /\d\d:\d\d\.\d/.test(el('sureBilgi').textContent), el('sureBilgi').textContent);
+el('duraklatBtn').dispatch('click'); el('menuyeBtn').dispatch('click');
+
+console.log('== Ayarlar');
+el('ayarAc').dispatch('click');
+ok('ayarlar açıldı', !el('ayar').classList.contains('gizli'));
+el('ayarSes').dispatch('click');
+ok('ses kapatıldı', el('ayarSes').textContent === 'Kapalı' && el('ayarSes').classList.contains('kapali'));
+el('ayarSes').dispatch('click');
+el('ayarSeviye').value = '55'; el('ayarSeviye').dispatch('input');
+gruplar['#ayarKalite .seg-btn'][1].dispatch('click');
+el('ayarTitre').dispatch('click');
+el('ayarKapat').dispatch('click');
+ok('ayarlar kapandı', el('ayar').classList.contains('gizli'));
+ok('kalite kaydedildi', localStorage.getItem('or_kalite') === '1', localStorage.getItem('or_kalite'));
+
+console.log('== Çok oyunculu arayüz');
+document.querySelectorAll('[data-git]').find(b => b.dataset.git === 'm-cok').dispatch('click');
+ok('çok oyunculu sayfası', !el('m-cok').classList.contains('gizli'));
+el('odaTaramaBtn').dispatch('click');
+ok('taranıyor yazısı', /Taran|oda/.test(el('odaListe').innerHTML), el('odaListe').innerHTML.slice(0, 60));
+window.__or.olay('odalar', [{ id: 'abc', ip: '192.168.1.7', port: 41988, ad: 'Ali', harita: 'kar', mod: 'yaris', oyuncu: 1, kod: 10000 }]);
+ok('oda listesi çizildi', /KATIL/.test(el('odaListe').innerHTML), el('odaListe').innerHTML.slice(0, 80));
+el('isimGiris').value = 'Ali'; el('isimGiris').dispatch('change');
+gruplar['#odaHaritaSec .seg-btn'][0].dispatch('click');
+gruplar['#odaModSec .seg-btn'][1].dispatch('click');
+el('odaKurBtn').dispatch('click');
+ok('lobi açıldı', !el('lobi').classList.contains('gizli'));
+ok('lobi başlığı', /ODA AÇIK/.test(el('lobiDurum').textContent), el('lobiDurum').textContent);
+ok('lobi listesi', /Ali/.test(el('lobiListe').innerHTML), el('lobiListe').innerHTML.slice(0, 80));
+ok('host başlat düğmesi görünür', !el('lobiBasla').classList.contains('gizli'));
+window.__or.olay('esEklendi', { id: 'veli000000000002', ad: 'Veli' });
+window.__or.olay('mesaj', { id: 'veli000000000002', veri: JSON.stringify({ t: 'katil', ad: 'Veli', renk: 2 }) });
+ok('ikinci oyuncu lobide', /Veli/.test(el('lobiListe').innerHTML), el('lobiListe').innerHTML.replace(/<[^>]+>/g, ' ').slice(0, 90));
+el('lobiAyril').dispatch('click');
+ok('odadan ayrıldı', el('lobi').classList.contains('gizli'));
+window.__or.olay('odalar', []);
+window.__or.olay('wifiDurum', 'Taranıyor…');
+ok('wifi durum yazısı', el('wifiDurum').textContent === 'Taranıyor…');
+window.__or.olay('wifiListe', [{ mac: 'aa:bb', ad: 'Telefon', durum: 'uygun' }]);
+ok('wifi listesi çizildi', /BAĞLAN/.test(el('wifiListe').innerHTML));
+document.querySelectorAll('[data-git]').find(b => b.dataset.git === 'm-ana').dispatch('click');
+
+console.log('== Güncelleme kaplaması (engelleyici)');
+window.__or.olay('guncelleme', { kod: 10001, ad: '1.0.1', url: 'https://github.com/x/y/releases/download/v1.0.1/a.apk', notlar: '• Test', zorunlu: true });
+ok('kaplama açıldı', !el('guncelleme').classList.contains('gizli'));
+ok('sürüm yazısı', el('guncSurum').textContent === 'v1.0.1', el('guncSurum').textContent);
+ok('geri tuşu kapatmıyor', window.__or.geri() === true && !el('guncelleme').classList.contains('gizli'));
+el('guncIndir').dispatch('click');
+ok('indir düğmesi hata vermedi', true);
+
+console.log('== Bildirimler');
+console.log('  [debug] cb.bilgi var mı:', typeof AG.cb.bilgi);
+try { AG.olay('bilgi', { seviye: 'uyari', metin: 'Deneme uyarısı' }); } catch (e) { console.log('  [hata]', e.stack); }
+console.log('  [debug] bildirim çocuk:', el('bildirim').children.length);
+ok('bildirim eklendi', el('bildirim').children.length >= 1 && el('bildirim').children.some(c => /Deneme/.test(c.textContent)));
+
+console.log('\n' + gecen + ' geçti, ' + kalan + ' kaldı');
+process.exit(kalan ? 1 : 0);

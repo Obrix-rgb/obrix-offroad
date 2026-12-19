@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<title>Obrix Offroad</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<canvas id="tuval"></canvas>
+
+<!-- ============================== HUD ============================== -->
+<div id="hud" class="gizli">
+  <div class="hud-sol">
+    <div class="gosterge">
+      <div class="hiz"><span id="hizDeger">0</span><small>km/s</small></div>
+      <div class="vites" id="vitesDeger">1</div>
+      <div class="devir"><div class="devir-dolgu" id="devirDolgu"></div></div>
+    </div>
+    <div class="yaris" id="yarisKutu">
+      <div id="kapiBilgi">KAPI 0/7</div>
+      <div id="sureBilgi">00:00.0</div>
+      <div id="rekorBilgi"></div>
+    </div>
+  </div>
+
+  <div class="hud-sag">
+    <canvas id="mini" width="156" height="156"></canvas>
+    <div id="oyuncuListe"></div>
+  </div>
+
+  <div class="hud-dugmeler">
+    <button id="duraklatBtn" class="yuvarlak" aria-label="Duraklat">II</button>
+    <button id="kameraBtn" class="yuvarlak" aria-label="Kamera">K</button>
+    <button id="kornaBtn" class="yuvarlak" aria-label="Korna">📣</button>
+    <button id="sifirlaBtn" class="yuvarlak" aria-label="Sıfırla">↺</button>
+    <button id="vincBtn" class="yuvarlak" aria-label="Vinç">🪝</button>
+  </div>
+
+  <div id="direksiyonAlan">
+    <div id="direksiyonTopuz"></div>
+  </div>
+
+  <div class="pedallar">
+    <div id="elFreniBtn">EL FRENİ</div>
+    <div id="frenAlan" class="pedal">FREN</div>
+    <div id="gazAlan" class="pedal gaz">GAZ</div>
+  </div>
+
+  <div id="hudMesaj"></div>
+</div>
+
+<!-- ============================== MENÜ ============================== -->
+<div id="menu" class="katman">
+  <div class="menu-ic">
+
+    <!-- ANA -->
+    <section id="m-ana" class="m-sayfa">
+      <div class="logo">
+        <div class="logo-ust">OBRIX</div>
+        <div class="logo-alt">OFFROAD</div>
+        <div class="logo-cizgi"></div>
+        <div class="logo-tag">Kar · Çamur · Şehir</div>
+      </div>
+      <div class="m-butonlar">
+        <button class="m-btn buyuk birincil" data-git="m-tek"><span>🚙</span> Tek Başına Sür</button>
+        <button class="m-btn buyuk" data-git="m-cok"><span>📡</span> Çok Oyunculu</button>
+        <div class="m-satir">
+          <button class="m-btn" id="ayarAc">⚙ Ayarlar</button>
+          <button class="m-btn" id="guncelleDenetle">⟳ Güncelleme Denetle</button>
+        </div>
+      </div>
+      <div class="m-surum" id="surumYazi">sürüm …</div>
+    </section>
+
+    <!-- TEK BAŞINA -->
+    <section id="m-tek" class="m-sayfa gizli">
+      <div class="m-ust">
+        <button class="m-geri" data-git="m-ana">‹ Geri</button>
+        <h2>Tek Başına Sür</h2>
+      </div>
+      <div class="harita-kartlari">
+        <button class="harita-kart secili" data-harita="kar">
+          <svg viewBox="0 0 200 110" preserveAspectRatio="none">
+            <defs><linearGradient id="gkar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5a7fb3"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient></defs>
+            <rect width="200" height="110" fill="url(#gkar)"/>
+            <polygon points="0,110 55,38 95,82 130,30 200,110" fill="#f4f8fd"/>
+            <polygon points="55,38 70,58 45,62" fill="#c3d3e4"/>
+            <polygon points="130,30 150,56 112,58" fill="#c3d3e4"/>
+            <polygon points="0,110 30,84 46,110" fill="#2e4a3a"/>
+            <polygon points="160,110 180,78 200,110" fill="#2e4a3a"/>
+            <circle cx="30" cy="22" r="1.6" fill="#fff"/><circle cx="120" cy="14" r="1.4" fill="#fff"/>
+            <circle cx="170" cy="26" r="1.8" fill="#fff"/><circle cx="80" cy="18" r="1.2" fill="#fff"/>
+          </svg>
+          <div class="hk-ad">Kar Geçidi</div>
+          <div class="hk-alt">Karlı dağ yolu · tipi · buzlu virajlar</div>
+        </button>
+        <button class="harita-kart" data-harita="camur">
+          <svg viewBox="0 0 200 110" preserveAspectRatio="none">
+            <defs><linearGradient id="gcam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#39434c"/><stop offset="1" stop-color="#8a9594"/></linearGradient></defs>
+            <rect width="200" height="110" fill="url(#gcam)"/>
+            <polygon points="0,110 40,56 90,88 140,48 200,110" fill="#3a4a3a"/>
+            <polygon points="0,92 200,96 200,110 0,110" fill="#4a3524"/>
+            <ellipse cx="70" cy="104" rx="34" ry="7" fill="#2c2318"/>
+            <polygon points="48,60 56,42 64,60" fill="#233b25"/>
+            <polygon points="140,58 149,38 158,58" fill="#233b25"/>
+            <polygon points="96,64 103,48 110,64" fill="#233b25"/>
+          </svg>
+          <div class="hk-ad">Çamur Ormanı</div>
+          <div class="hk-alt">Bataklık · yağmur · derin çamur</div>
+        </button>
+        <button class="harita-kart" data-harita="sehir">
+          <svg viewBox="0 0 200 110" preserveAspectRatio="none">
+            <defs><linearGradient id="gseh" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0c1630"/><stop offset="1" stop-color="#d8773a"/></linearGradient></defs>
+            <rect width="200" height="110" fill="url(#gseh)"/>
+            <rect x="10" y="46" width="26" height="64" fill="#131c2e"/>
+            <rect x="42" y="26" width="30" height="84" fill="#18223a"/>
+            <rect x="78" y="54" width="24" height="56" fill="#131c2e"/>
+            <rect x="108" y="18" width="34" height="92" fill="#1a2540"/>
+            <rect x="148" y="42" width="26" height="68" fill="#131c2e"/>
+            <rect x="178" y="58" width="22" height="52" fill="#1a2540"/>
+            <g fill="#ffd98a">
+              <rect x="47" y="34" width="5" height="8"/><rect x="57" y="34" width="5" height="8"/>
+              <rect x="47" y="50" width="5" height="8"/><rect x="63" y="50" width="5" height="8"/>
+              <rect x="114" y="26" width="6" height="9"/><rect x="126" y="26" width="6" height="9"/>
+              <rect x="114" y="44" width="6" height="9"/><rect x="132" y="44" width="6" height="9"/>
+              <rect x="15" y="56" width="5" height="8"/><rect x="26" y="56" width="5" height="8"/>
+              <rect x="154" y="52" width="5" height="8"/><rect x="164" y="62" width="5" height="8"/>
+            </g>
+            <rect x="0" y="92" width="200" height="18" fill="#22252b"/>
+            <rect x="0" y="100" width="14" height="2" fill="#d9a53a"/><rect x="24" y="100" width="14" height="2" fill="#d9a53a"/>
+            <rect x="48" y="100" width="14" height="2" fill="#d9a53a"/><rect x="72" y="100" width="14" height="2" fill="#d9a53a"/>
+            <rect x="96" y="100" width="14" height="2" fill="#d9a53a"/><rect x="120" y="100" width="14" height="2" fill="#d9a53a"/>
+            <rect x="144" y="100" width="14" height="2" fill="#d9a53a"/><rect x="168" y="100" width="14" height="2" fill="#d9a53a"/>
+          </svg>
+          <div class="hk-ad">Şehir</div>
+          <div class="hk-alt">Akşam · asfalt · gökdelenler · lambalar</div>
+        </button>
+      </div>
+
+      <div class="m-alt-satir">
+        <div class="seg" id="modSec">
+          <button class="seg-btn secili" data-mod="serbest">Serbest Sürüş</button>
+          <button class="seg-btn" data-mod="yaris">Meydan Okuma</button>
+        </div>
+        <div class="renk-sec" id="renkSec">
+          <button class="renk-nokta secili" data-renk="0" style="--r:#b7202a"></button>
+          <button class="renk-nokta" data-renk="1" style="--r:#d95b16"></button>
+          <button class="renk-nokta" data-renk="2" style="--r:#1d5fa8"></button>
+          <button class="renk-nokta" data-renk="3" style="--r:#2d6a3a"></button>
+          <button class="renk-nokta" data-renk="4" style="--r:#dfe4ea"></button>
+          <button class="renk-nokta" data-renk="5" style="--r:#15171c"></button>
+          <button class="renk-nokta" data-renk="6" style="--r:#d9a51b"></button>
+        </div>
+        <button class="m-btn birincil buyuk" id="tekBasla">Başla ▶</button>
+      </div>
+    </section>
+
+    <!-- ÇOK OYUNCULU -->
+    <section id="m-cok" class="m-sayfa gizli">
+      <div class="m-ust">
+        <button class="m-geri" data-git="m-ana">‹ Geri</button>
+        <h2>Çok Oyunculu</h2>
+      </div>
+
+      <div class="isim-satir">
+        <label>Sürücü adı</label>
+        <input id="isimGiris" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Sürücü">
+      </div>
+
+      <div class="cok-izgara">
+        <!-- ODA KUR -->
+        <div class="cok-kutu">
+          <div class="ck-baslik">ODA KUR <small>(sen oda sahibi olursun)</small></div>
+          <div class="seg" id="odaHaritaSec">
+            <button class="seg-btn secili" data-harita="kar">Kar</button>
+            <button class="seg-btn" data-harita="camur">Çamur</button>
+            <button class="seg-btn" data-harita="sehir">Şehir</button>
+          </div>
+          <div class="seg" id="odaModSec">
+            <button class="seg-btn secili" data-mod="serbest">Serbest</button>
+            <button class="seg-btn" data-mod="yaris">Meydan Okuma</button>
+          </div>
+          <button class="m-btn birincil" id="odaKurBtn">📡 Oda Kur</button>
+          <div class="ck-aciklama">Aynı Wi‑Fi ağındaysanız arkadaşın “Yakındaki Odaları Tara” ile seni görür.</div>
+        </div>
+
+        <!-- ODAYA KATIL -->
+        <div class="cok-kutu">
+          <div class="ck-baslik">ODAYA KATIL</div>
+          <button class="m-btn" id="odaTaramaBtn">🔎 Yakındaki Odaları Tara</button>
+          <div id="odaListe" class="oda-liste"><div class="oda-bos">Henüz taranmadı…</div></div>
+        </div>
+
+        <!-- WIFI DIRECT -->
+        <div class="cok-kutu">
+          <div class="ck-baslik">WI‑FI DIRECT <small>(internet gerekmez)</small></div>
+          <div class="wifi-durum" id="wifiDurum">hazır</div>
+          <div class="m-satir">
+            <button class="m-btn" id="wifiTaraBtn">📶 Cihaz Tara</button>
+            <button class="m-btn kucuk" id="wifiKesBtn">Kes</button>
+          </div>
+          <div id="wifiListe" class="oda-liste"></div>
+          <div class="ck-aciklama">Oda sahibi cihaza dokun → diğer telefonda onayla. Bağlanınca odaya otomatik girilir.</div>
+        </div>
+      </div>
+
+      <!-- LOBİ -->
+      <div id="lobi" class="lobi gizli">
+        <div class="lobi-ic">
+          <div class="lobi-baslik" id="lobiDurum">Oda açık…</div>
+          <div class="lobi-liste" id="lobiListe"></div>
+          <div class="m-satir">
+            <button class="m-btn birincil buyuk" id="lobiBasla">▶ Oyunu Başlat</button>
+            <button class="m-btn" id="lobiAyril">Odadan Ayrıl</button>
+          </div>
+          <div class="ck-aciklama" id="lobiBekle">Oda sahibinin başlatması bekleniyor…</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ============================== DURAKLAT ============================== -->
+<div id="durak" class="katman gizli">
+  <div class="kart">
+    <h2>Duraklatıldı</h2>
+    <div class="kart-alt" id="durakBilgi"></div>
+    <button class="m-btn birincil buyuk" id="devamBtn">▶ Devam</button>
+    <button class="m-btn" id="yenidenBtn">↺ Yeniden Başlat</button>
+    <button class="m-btn" id="menuyeBtn">⌂ Ana Menü</button>
+  </div>
+</div>
+
+<!-- ============================== AYARLAR ============================== -->
+<div id="ayar" class="katman gizli">
+  <div class="kart ayar-kart">
+    <h2>Ayarlar</h2>
+    <div class="ayar-satir">
+      <label>Ses</label>
+      <button class="anahtar" id="ayarSes">Açık</button>
+    </div>
+    <div class="ayar-satir">
+      <label>Ses düzeyi</label>
+      <input id="ayarSeviye" type="range" min="0" max="100" value="80">
+    </div>
+    <div class="ayar-satir">
+      <label>Grafik</label>
+      <div class="seg" id="ayarKalite">
+        <button class="seg-btn" data-k="0">Düşük</button>
+        <button class="seg-btn" data-k="1">Orta</button>
+        <button class="seg-btn secili" data-k="2">Yüksek</button>
+      </div>
+    </div>
+    <div class="ayar-satir">
+      <label>Titreşim</label>
+      <button class="anahtar" id="ayarTitre">Açık</button>
+    </div>
+    <div class="ck-aciklama">Grafik kalitesi bir sonraki oyunda geçerli olur.</div>
+    <button class="m-btn birincil" id="ayarKapat">Kapat</button>
+  </div>
+</div>
+
+<!-- ============================== GÜNCELLEME (engelleyici) ============================== -->
+<div id="guncelleme" class="katman gizli">
+  <div class="kart gunc-kart">
+    <div class="gunc-sim">⟳</div>
+    <h1>GÜNCELLEME GEREKLİ</h1>
+    <div class="gunc-alt">Yeni sürüm: <b id="guncSurum">—</b> · Devam etmek için güncelle.</div>
+    <div class="gunc-notlar" id="guncNotlar"></div>
+    <button class="m-btn birincil buyuk" id="guncIndir">⬇ GitHub'dan İndir</button>
+    <div class="gunc-aciklama">Tarayıcı açılır → APK'yı indir → kur → oyuna geri dön.</div>
+    <button class="m-btn kucuk" id="guncDenetle">⟳ Yeniden Denetle</button>
+  </div>
+</div>
+
+<!-- ============================== YÜKLENİYOR ============================== -->
+<div id="yukleniyor" class="katman">
+  <div class="yuk-ic">
+    <div class="logo">
+      <div class="logo-ust">OBRIX</div>
+      <div class="logo-alt">OFFROAD</div>
+    </div>
+    <div class="yuk-cubuk"><div id="yukDolgu"></div></div>
+    <div class="yuk-yazi" id="yukYazi">yükleniyor…</div>
+  </div>
+</div>
+
+<div id="bildirim"></div>
+
+<script src="three.min.js"></script>
+<script src="oyun/fizik.js"></script>
+<script src="oyun/ses.js"></script>
+<script src="oyun/dunya.js"></script>
+<script src="oyun/arac.js"></script>
+<script src="oyun/efekt.js"></script>
+<script src="oyun/ag.js"></script>
+<script src="oyun/uygulama.js"></script>
+</body>
+</html>

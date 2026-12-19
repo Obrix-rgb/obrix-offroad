@@ -150,5 +150,23 @@ console.log('== Hız: asfalt vs kar');
   ok('asfalt en az kardan hızlı', a1.hizKm > a2.hizKm - 5, a1.hizKm.toFixed(0) + ' vs ' + a2.hizKm.toFixed(0));
 }
 
+console.log('== Lastikler');
+{
+  const kar2 = new FZ.Arazi('kar', 4242);
+  function dene(lastik) {
+    const a = FZ.aracUret(0, 0, 0, lastik);
+    FZ.aracKoy(a, kar2, kar2.baslangic.x, kar2.baslangic.z, kar2.baslangic.aci);
+    sur(a, kar2, 5.0, { gaz: 1, fren: 0, direksiyon: 0 });
+    return a.hizKm;
+  }
+  const karma = dene('karma'), karL = dene('kar'), asfaltL = dene('asfalt');
+  console.log('    kar yolunda: karma ' + karma.toFixed(1) + ' · kar lastiği ' + karL.toFixed(1) + ' · asfalt lastiği ' + asfaltL.toFixed(1));
+  ok('kar lastiği karda karmadan hızlı', karL > karma, karL.toFixed(1) + ' vs ' + karma.toFixed(1));
+  ok('asfalt lastiği karda karmadan yavaş', asfaltL < karma, asfaltL.toFixed(1) + ' vs ' + karma.toFixed(1));
+  ok('bilinmeyen lastik → karma', FZ.aracUret(0, 0, 0, 'yok').lastik === 'karma');
+  const a1 = FZ.aracUret(0, 0, 0, 'asfalt'), a2 = FZ.aracUret(0, 0, 0, 'kar');
+  ok('lastik katsayıları tanımlı', a1.lastikKat.length === FZ.YUZEYLER.length && a2.lastikKat[FZ.YUZEY.KAR] > 1);
+}
+
 console.log('\n' + gecen + ' geçti, ' + kalan + ' kaldı');
 process.exit(kalan ? 1 : 0);

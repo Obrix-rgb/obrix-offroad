@@ -8,9 +8,9 @@ APK'yı kullanıcı kendisi indirip kurar.
 | | |
 |---|---|
 | Paket | `dev.obrix.offroad` |
-| Sürüm | 1.0.1 (versionCode 10001) |
+| Sürüm | 1.1.0 (versionCode 10002) |
 | Min / hedef SDK | 26 / 34 |
-| Boyut | ~296 KB (arayüz + three.js gömülü) |
+| Boyut | ~300 KB (arayüz + three.js gömülü) |
 | Görünüm | Yatay (landscape) |
 
 ## Özellikler
@@ -19,10 +19,13 @@ APK'yı kullanıcı kendisi indirip kurar.
 - **Kar Geçidi** — karlı dağ yolu, tipi (kar yağışı), çamur lekeleri, kayalık yamaçlar, kulübeler.
 - **Çamur Ormanı** — yağmurlu orman, bataklık/su, çamur, ağaçlar.
 - **Şehir** — akşam/gün batımı, gökdelenler (ışıklı pencereler), 9×9 asfalt cadde ızgarası, kaldırım, sokak lambaları, parklar.
+- **Zaman seçimi (Gündüz / Akşam / Gece)**: her haritada ayrı gökyüzü, sis, güneş/ay, yıldızlar; gece
+  şehirde yalnız pencereler ve lambalar parlar, farlar asıl ışık kaynağı olur. Harita seçilince önerilen zaman otomatik gelir.
 
 **Araç**
 - Hazır fizik motoru kullanılmadan, bu oyun için yazılmış **4 tekerlekli araç fiziği** (yay+sönümleme süspansiyonu,
   quaternion gövde, teker başına boyuna/yanal tutunma, yüzey başına μ, el freni, vites kutusu, motor tork eğrisi).
+- **Lastik seçimi**: Karma / Kar / Çamur / Asfalt — yüzey başına tutunma katsayısı değişir (haritaya göre öneri gelir).
 - Yüzeyler: asfalt, kar, kar yolu, çamur, su/bataklık, toprak, çimen, kaldırım — her birinin tutunması ve sesi farklı.
 - **Vinç** (🪝): ileri yöndeki en yakın ağaca halat atar, aracı çeker.
 - Prosedürel SUV görünümü (gövde profili, camlar, tekerler, jantlar, tavan ışık çubuğu, farlar, stoplar),
@@ -31,14 +34,19 @@ APK'yı kullanıcı kendisi indirip kurar.
   çamur şapırtısı, rüzgâr, korna, çarpma, vinç.
 
 **Oyun modları**
-- **Serbest Sürüş**: keşfet, vinçle kurtar, sıfırla (↺) ve devam et.
-- **Meydan Okuma**: kapıları sırayla geç; süre ve rekor kaydedilir. Çok oyunculuda canlı sıralama.
+- **Serbest Sürüş**: keşfet, vinçle kurtar, sıfırla (↺) ve devam et. Çok oyunculuda canlı sıralama (hıza göre).
+- **Meydan Okuma**: kapıları sırayla geç; süre ve rekor kaydedilir. Çok oyunculuda canlı sıralama (kapıya göre).
+
+**Ayarlar**
+- Ses aç/kapa + düzey, titreşim, **grafik kalitesi (Düşük / Orta / Yüksek)** — kalite **anında** uygulanır
+  (gölge haritası 512/1024/2048, çözünürlük, yağış yoğunluğu, çizim mesafesi). Duraklat menüsünden de açılır.
 
 **Çok oyunculu (sunucusuz, P2P)**
 - **Aynı Wi‑Fi**: "Oda Kur" → arkadaşın "Yakındaki Odaları Tara" ile odanı görür ve katılır (UDP yayın keşfi + TCP).
 - **Wi‑Fi Direct**: internet/router gerekmez; cihazı seç → bağlan → grup sahibi adresine otomatik bağlanır.
 - Yıldız topolojisi: oda sahibi oyunu başlatır; konumlar saniyede ~18 kez yayınlanır, uzak araçlar yumuşatılır.
-- Korna, kapı sayısı, bitiş süresi paylaşılır.
+- **Sohbet (💬)**: lobide ve oyun içinde yazılı sohbet (Enter ile aç); korna, kapı sayısı, bitiş süresi paylaşılır.
+- Oda sahibi haritayı, zamanı, modu belirler; her oyuncu kendi lastiğini seçer.
 
 **Güncelleme**
 - `update.json` ECDSA P‑256 imzalıdır; uygulamada gömülü açık anahtarla doğrulanır.

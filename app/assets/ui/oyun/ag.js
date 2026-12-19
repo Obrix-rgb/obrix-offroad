@@ -3,9 +3,9 @@
 var AG = (function () {
   'use strict';
 
-  var benimId = '', isim = 'Sürücü', renk = 0;
+  var benimId = '', isim = 'Sürücü', renk = 0, lastik = 'karma';
   var rol = 'yok';                    // 'yok' | 'host' | 'istemci'
-  var harita = 'kar', mod = 'serbest', tohum = 1;
+  var harita = 'kar', mod = 'serbest', tohum = 1, zaman = 'gunduz';
   var oyuncular = [];                 // [{id, ad, renk}]
   var esler = [];                     // bağlı eş id'leri (host)
   var cb = {};                        // UYG geri çağrıları
@@ -31,24 +31,29 @@ var AG = (function () {
 
   function renkAyarla(r) { renk = r || 0; }
 
+  function lastikDogrula(l) {
+    return l === 'kar' || l === 'camur' || l === 'asfalt' || l === 'karma' ? l : 'karma';
+  }
+  function lastikAyarla(l) { lastik = lastikDogrula(l); }
+
   function odaDurumYayin() {
-    if (cb.odaDurum) cb.odaDurum({ rol: rol, harita: harita, mod: mod, tohum: tohum, oyuncular: oyuncular.slice(), oyunda: oyunda });
+    if (cb.odaDurum) cb.odaDurum({ rol: rol, harita: harita, mod: mod, tohum: tohum, zaman: zaman, oyuncular: oyuncular.slice(), oyunda: oyunda });
   }
 
   function ilanYenile() {
     if (rol === 'host' && window.OR) {
-      try { OR.odaIlan(JSON.stringify({ ad: isim, harita: harita, mod: mod, oyuncu: oyuncular.length })); } catch (e) { }
+      try { OR.odaIlan(JSON.stringify({ ad: isim, harita: harita, mod: mod, zaman: zaman, oyuncu: oyuncular.length })); } catch (e) { }
     }
   }
 
   // ---------------------------------------------------------------- host / katıl
-  function odaKur(h, m, t) {
-    harita = h; mod = m; tohum = (t | 0) || 1;
-    oyuncular = [{ id: benimId, ad: isim, renk: renk }];
+  function odaKur(h, m, t, z) {
+    harita = h; mod = m; tohum = (t | 0) || 1; zaman = z || 'gunduz';
+    oyuncular = [{ id: benimId, ad: isim, renk: renk, lastik: lastik }];
     esler = [];
     oyunda = false;
     rol = 'host';
-    kasaIlan = { ad: isim, harita: harita, mod: mod, oyuncu: 1 };
+    kasaIlan = { ad: isim, harita: harita, mod: mod, zaman: zaman, oyuncu: 1 };
     try { OR.odaKur(JSON.stringify(kasaIlan)); } catch (e) { }
     odaDurumYayin();
   }
@@ -76,7 +81,7 @@ var AG = (function () {
   function basla() {
     if (rol !== 'host') return null;
     oyunda = true;
-    var konfig = { harita: harita, mod: mod, tohum: tohum, oyuncular: oyuncular.slice(), rol: 'host', benimId: benimId };
+    var konfig = { harita: harita, mod: mod, tohum: tohum, zaman: zaman, oyuncular: oyuncular.slice(), rol: 'host', benimId: benimId };
     try { OR.gonder('*', JSON.stringify({ t: 'basla' })); } catch (e) { }
     return konfig;
   }
@@ -162,7 +167,7 @@ var AG = (function () {
       if (cb.esEklendi) cb.esEklendi(id, ad);
     } else if (rol === 'istemci') {
       esler = [id];
-      gonder(id, { t: 'katil', ad: isim, renk: renk });
+      gonder(id, { t: 'katil', ad: isim, renk: renk, l: lastik });
     }
   }
 
@@ -200,10 +205,10 @@ var AG = (function () {
     switch (m.t) {
       case 'katil': {
         if (rol !== 'host') return;
-        var yeni = { id: id, ad: String(m.ad || 'Sürücü').slice(0, 16), renk: (m.renk | 0) % 8 };
+        var yeni = { id: id, ad: String(m.ad || 'Sürücü').slice(0, 16), renk: (m.renk | 0) % 8, lastik: lastikDogrula(m.l) };
         var varMi = oyuncular.some(function (o) { return o.id === id; });
         if (!varMi) oyuncular.push(yeni);
-        gonder(id, { t: 'dunya', harita: harita, mod: mod, tohum: tohum, oyuncular: oyuncular, host: benimId });
+        gonder(id, { t: 'dunya', harita: harita, mod: mod, tohum: tohum, zaman: zaman, oyuncular: oyuncular, host: benimId });
         gonder('*', { t: 'o', l: oyuncular });
         ilanYenile();
         odaDurumYayin();
@@ -214,6 +219,7 @@ var AG = (function () {
         harita = m.harita || 'kar';
         mod = m.mod || 'serbest';
         tohum = m.tohum || 1;
+        zaman = m.zaman || 'gunduz';
         oyuncular = m.oyuncular || [];
         katilBekliyor = false;
         if (cb.lobiHazir) cb.lobiHazir();
@@ -230,7 +236,7 @@ var AG = (function () {
       case 'basla': {
         if (rol === 'istemci') {
           oyunda = true;
-          if (cb.basla) cb.basla({ harita: harita, mod: mod, tohum: tohum, oyuncular: oyuncular.slice(), rol: 'istemci', benimId: benimId });
+          if (cb.basla) cb.basla({ harita: harita, mod: mod, tohum: tohum, zaman: zaman, oyuncular: oyuncular.slice(), rol: 'istemci', benimId: benimId });
         }
         break;
       }
@@ -264,13 +270,13 @@ var AG = (function () {
   }
 
   return {
-    kur: kur, isimAyarla: isimAyarla, renkAyarla: renkAyarla,
+    kur: kur, isimAyarla: isimAyarla, renkAyarla: renkAyarla, lastikAyarla: lastikAyarla,
     odaKur: odaKur, odaKes: odaKes, tara: tara, katil: katil, basla: basla,
     gonder: gonder, durumGonder: durumGonder, sohbet: sohbet, korna: korna, bitisSure: bitisSure,
     olay: olay, oyundanCikis: oyundanCikis,
     cb: cb,
     durum: function () {
-      return { rol: rol, harita: harita, mod: mod, tohum: tohum, oyuncular: oyuncular.slice(), benimId: benimId, oyunda: oyunda, esler: esler.slice(), bagli: rol === 'istemci' && !katilBekliyor && oyuncular.length > 0 };
+      return { rol: rol, harita: harita, mod: mod, tohum: tohum, zaman: zaman, oyuncular: oyuncular.slice(), benimId: benimId, oyunda: oyunda, esler: esler.slice(), bagli: rol === 'istemci' && !katilBekliyor && oyuncular.length > 0 };
     },
     benimId: function () { return benimId; },
     isim: function () { return isim; }

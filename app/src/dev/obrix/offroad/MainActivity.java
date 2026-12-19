@@ -342,6 +342,7 @@ public final class MainActivity extends Activity implements WifiDirect.Geri, Ag.
         o.put("port", Json.sayi(m.get("p"), 0));
         o.put("harita", Json.al(m, "harita", "kar"));
         o.put("mod", Json.al(m, "mod", "serbest"));
+        o.put("zaman", Json.al(m, "zaman", "gunduz"));
         o.put("oyuncu", Json.sayi(m.get("o"), 1));
         o.put("kod", Json.sayi(m.get("kod"), 0));
         o.put("son", System.currentTimeMillis());

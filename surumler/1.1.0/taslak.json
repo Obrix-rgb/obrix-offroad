@@ -1,0 +1,9 @@
+{
+  "kod": 10002,
+  "ad": "1.1.0",
+  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.1.0/Offroad-1.1.0.apk",
+  "sha256": "215faad84acf4dcdde69c4a04379d0c837ee5f8d8ebca516e8ac70e881db4252",
+  "zorunlu": true,
+  "yayin": "2026-12-19",
+  "notlar": "• Yeni: Sohbet (💬) — lobide ve oyun içinde yazılı sohbet paneli (HUD'daki 💬 düğmesi ya da Enter).\n• Yeni: Zaman seçimi (Gündüz / Akşam / Gece) — her haritada ayrı gökyüzü, sis, güneş/ay ve yıldızlar; gece şehirde pencereler ve sokak lambaları parlar, farlar asıl ışık olur. Harita seçilince önerilen zaman otomatik gelir.\n• Yeni: Lastik seçimi — Karma / Kar / Çamur / Asfalt (yüzey başına tutunma değişir; haritaya göre öneri). Çok oyunculuda her oyuncu kendi lastiğini seçer.\n• Yeni: Grafik kalitesi artık anında uygulanır (gölge haritası 512/1024/2048, çözünürlük, yağış yoğunluğu, çizim mesafesi); duraklat menüsüne \"⚙ Ayarlar\" eklendi.\n• Çok oyunculu: serbest modda canlı sıralama artık hıza göre; yarışta kapı sayısına göre. Oda sahibi zamanı da seçer; oda listesinde ve lobide zaman/lastik görünür.\n• Not: 1.0.x kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — \"GitHub'dan İndir\" tarayıcıyı açar."
+}

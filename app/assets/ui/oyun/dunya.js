@@ -28,6 +28,66 @@ var DY = (function () {
     }
   };
 
+  // Harita başına zaman seçenekleri (AYARLAR'ın üzerine yazılır)
+  var ZAMANLAR = [
+    { k: 'gunduz', ad: 'Gündüz' },
+    { k: 'aksam', ad: 'Akşam' },
+    { k: 'gece', ad: 'Gece' }
+  ];
+  // Haritanın kendi temel görünümü hangi zaman seçimine denk gelir
+  var VARSAYILAN_ZAMAN = { kar: 'gunduz', camur: 'gunduz', sehir: 'aksam' };
+
+  var ZAMAN_AYAR = {
+    kar: {
+      aksam: {
+        gokUst: 0x27365e, gokUfuk: 0xe08a55, sis: 0x6e6c7e, sisYakin: 40, sisUzak: 400,
+        hemiGok: 0x8f97b6, hemiZemin: 0x565a66, hemiGuc: 0.60,
+        gunesRenk: 0xffb271, gunesGuc: 0.85, gunesYon: [-0.66, 0.18, 0.30], yildiz: 0.30
+      },
+      gece: {
+        gokUst: 0x04070f, gokUfuk: 0x18233c, sis: 0x0c1322, sisYakin: 30, sisUzak: 300,
+        hemiGok: 0x2c3a58, hemiZemin: 0x141a24, hemiGuc: 0.30,
+        gunesRenk: 0x9fb8ff, gunesGuc: 0.30, gunesYon: [0.30, 0.75, 0.25], yildiz: 1.0
+      }
+    },
+    camur: {
+      aksam: {
+        gokUst: 0x2a2f36, gokUfuk: 0xa5764f, sis: 0x6c6458, sisYakin: 22, sisUzak: 280,
+        hemiGok: 0x9d8f80, hemiZemin: 0x2e3424, hemiGuc: 0.58,
+        gunesRenk: 0xe8a86a, gunesGuc: 0.68, gunesYon: [-0.55, 0.20, 0.30], yildiz: 0.20
+      },
+      gece: {
+        gokUst: 0x05080d, gokUfuk: 0x1d2733, sis: 0x0a1016, sisYakin: 18, sisUzak: 220,
+        hemiGok: 0x35455c, hemiZemin: 0x151a18, hemiGuc: 0.30,
+        gunesRenk: 0xa8c2ff, gunesGuc: 0.26, gunesYon: [0.25, 0.80, 0.30], yildiz: 0.80
+      }
+    },
+    sehir: {
+      gunduz: {
+        gokUst: 0x3f73a8, gokUfuk: 0xc4d9ec, sis: 0xa8bdd2, sisYakin: 80, sisUzak: 520,
+        hemiGok: 0xcfe2f5, hemiZemin: 0x3a3f47, hemiGuc: 1.00,
+        gunesRenk: 0xfff0d8, gunesGuc: 1.65, gunesYon: [0.45, 0.62, 0.32], yildiz: 0, cephe: 'gunduz', hale: 0.25
+      },
+      gece: {
+        gokUst: 0x03060f, gokUfuk: 0x151d33, sis: 0x0b101c, sisYakin: 55, sisUzak: 420,
+        hemiGok: 0x2a3554, hemiZemin: 0x12151c, hemiGuc: 0.32,
+        gunesRenk: 0x9fb8ff, gunesGuc: 0.30, gunesYon: [-0.30, 0.70, 0.45], yildiz: 1.0, cephe: 'gece', hale: 1.0
+      }
+    }
+  };
+
+  /** Harita + zaman → birleşik görünüm ayarı (temel AYARLAR'ı bozmaz). */
+  function zamanAyar(harita, zaman) {
+    var temel = AYARLAR[harita] || AYARLAR.kar;
+    var sonuc = {};
+    for (var k in temel) sonuc[k] = temel[k];
+    var ek = ZAMAN_AYAR[harita] && ZAMAN_AYAR[harita][zaman];
+    if (ek) for (var k2 in ek) sonuc[k2] = ek[k2];
+    if (sonuc.yildiz === undefined) sonuc.yildiz = 0;
+    if (sonuc.hale === undefined) sonuc.hale = 0.85;
+    return sonuc;
+  }
+
   // ------------------------------------------------------------------ dokular (canvas)
   function kanvas(w, h) {
     var c = document.createElement('canvas');
@@ -170,14 +230,21 @@ var DY = (function () {
         ust: { value: new T.Color(ayar.gokUst) },
         ufuk: { value: new T.Color(ayar.gokUfuk) },
         gunesYon: { value: new T.Vector3(gunesYon[0], gunesYon[1], gunesYon[2]).normalize() },
-        gunesRenk: { value: new T.Color(ayar.gunesRenk) }
+        gunesRenk: { value: new T.Color(ayar.gunesRenk) },
+        yildiz: { value: ayar.yildiz || 0 }
       },
       vertexShader: 'varying vec3 vYon; void main(){ vYon = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 ust; uniform vec3 ufuk; uniform vec3 gunesYon; uniform vec3 gunesRenk; varying vec3 vYon;'
+      fragmentShader: 'uniform vec3 ust; uniform vec3 ufuk; uniform vec3 gunesYon; uniform vec3 gunesRenk; uniform float yildiz; varying vec3 vYon;'
+        + 'float hash31(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }'
         + 'void main(){ vec3 y = normalize(vYon); float h = clamp(y.y * 1.15, 0.0, 1.0);'
         + ' vec3 c = mix(ufuk, ust, pow(h, 0.55));'
         + ' float g = max(dot(y, normalize(gunesYon)), 0.0);'
         + ' c += gunesRenk * (pow(g, 120.0) * 1.1 + pow(g, 10.0) * 0.22);'
+        + ' if (yildiz > 0.0) {'
+        + '   vec3 q = y * 260.0; vec3 f = fract(q) - 0.5; float hh = hash31(floor(q));'
+        + '   float b = step(0.993, hh) * (1.0 - smoothstep(0.02, 0.42, length(f)));'
+        + '   c += vec3(0.85, 0.92, 1.0) * b * yildiz * (0.45 + 0.55 * fract(hh * 91.7)) * smoothstep(0.0, 0.08, y.y);'
+        + ' }'
         + ' gl_FragColor = vec4(c, 1.0); }'
     });
     var m = new T.Mesh(geo, mat);
@@ -324,7 +391,17 @@ var DY = (function () {
     for (var t = 0; t < 3; t++) {
       var liste = gruplar[t];
       if (!liste.length) continue;
-      var yan = new T.MeshBasicMaterial({ map: tipler[t] });
+      var yan;
+      if (ayar.cephe === 'gece') {
+        // gece: cephe karanlık, yalnız pencereler (emissive) parlar
+        yan = new T.MeshStandardMaterial({
+          map: tipler[t], color: 0x2e3340, roughness: 0.92, metalness: 0.05,
+          emissive: 0xffffff, emissiveMap: tipler[t], emissiveIntensity: 1.05
+        });
+      } else {
+        yan = new T.MeshBasicMaterial({ map: tipler[t] });
+        if (ayar.cephe === 'gunduz') yan.color.set(0xd8e2ee);
+      }
       var mats = [yan, yan, cati, cati, yan, yan];
       var im = new T.InstancedMesh(boxGeo, mats, liste.length);
       var m = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3();
@@ -451,7 +528,8 @@ var DY = (function () {
     haleGeo.setAttribute('position', new T.BufferAttribute(hp, 3));
     var haleMat = new T.PointsMaterial({
       map: isikDokusu(), size: 9, sizeAttenuation: true, transparent: true,
-      blending: T.AdditiveBlending, depthWrite: false, opacity: 0.85, color: 0xffd9a0
+      blending: T.AdditiveBlending, depthWrite: false,
+      opacity: ayar.hale === undefined ? 0.85 : ayar.hale, color: 0xffd9a0
     });
     var hale = new T.Points(haleGeo, haleMat);
     hale.frustumCulled = false;
@@ -556,10 +634,34 @@ var DY = (function () {
     return { noktalar: m, konum: geo.attributes.position, kar: kar, adet: adet };
   }
 
+  // ------------------------------------------------------------------ kalite / gölge
+  function golgeBoyut(kalite) {
+    return kalite >= 2 ? 2048 : (kalite === 1 ? 1024 : 512);
+  }
+
+  /** Grafik kalitesini çalışan sahneye anında uygula (gölge haritası + yağış yoğunluğu). */
+  function kaliteUygula(d, kalite) {
+    if (!d || !d.gunes) return;
+    var gb = golgeBoyut(kalite);
+    var sh = d.gunes.shadow;
+    if (sh.mapSize.x !== gb) {
+      sh.mapSize.set(gb, gb);
+      if (sh.map) { try { sh.map.dispose(); } catch (e) { } sh.map = null; }
+    }
+    var oran = kalite >= 2 ? 1 : (kalite === 1 ? 0.7 : 0.4);
+    if (d.kar && d.kar.noktalar && d.kar.noktalar.geometry) {
+      d.kar.noktalar.geometry.setDrawRange(0, Math.max(1, Math.floor(d.kar.adet * oran)));
+    }
+    if (d.yagmur && d.yagmur.noktalar && d.yagmur.noktalar.geometry) {
+      d.yagmur.noktalar.geometry.setDrawRange(0, Math.max(1, Math.floor(d.yagmur.adet * oran)));
+    }
+  }
+
   // ------------------------------------------------------------------ kur
-  function kur(renderer, arazi, kalite) {
+  function kur(renderer, arazi, kalite, zaman) {
     var harita = arazi.harita;
-    var ayar = AYARLAR[harita] || AYARLAR.kar;
+    var zamanAd = zaman || VARSAYILAN_ZAMAN[harita] || 'gunduz';
+    var ayar = zamanAyar(harita, zamanAd);
     var sahne = new T.Scene();
     sahne.fog = new T.Fog(ayar.sis, ayar.sisYakin, ayar.sisUzak);
     sahne.background = new T.Color(ayar.sis);
@@ -574,7 +676,7 @@ var DY = (function () {
 
     var gunes = new T.DirectionalLight(ayar.gunesRenk, ayar.gunesGuc);
     gunes.castShadow = true;
-    var gb = kalite >= 2 ? 2048 : (kalite === 1 ? 1024 : 512);
+    var gb = golgeBoyut(kalite);
     gunes.shadow.mapSize.set(gb, gb);
     var sc = gunes.shadow.camera;
     sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 1; sc.far = 320;
@@ -614,10 +716,11 @@ var DY = (function () {
     var gy = new T.Vector3(ayar.gunesYon[0], ayar.gunesYon[1], ayar.gunesYon[2]).normalize();
 
     var d = {
-      harita: harita, ayar: ayar, sahne: sahne, gok: gok, gunes: gunes, hemi: hemi,
+      harita: harita, ayar: ayar, zamanAd: zamanAd, sahne: sahne, gok: gok, gunes: gunes, hemi: hemi,
       zemin: zemin, env: env, kar: yag, yagmur: yag2, kapilar: kapi, gunesYon: gy,
       zaman: 0
     };
+    kaliteUygula(d, kalite);
     gunesTasi(d, arazi.baslangic.x, 0, arazi.baslangic.z);
     return d;
   }
@@ -724,7 +827,11 @@ var DY = (function () {
 
   return {
     AYARLAR: AYARLAR,
+    ZAMANLAR: ZAMANLAR,
+    VARSAYILAN_ZAMAN: VARSAYILAN_ZAMAN,
+    zamanAyar: zamanAyar,
     kur: kur,
+    kaliteUygula: kaliteUygula,
     guncelle: guncelle,
     gunesTasi: gunesTasi,
     kapiVurgula: kapiVurgula,

@@ -37,6 +37,7 @@
     <button id="kornaBtn" class="yuvarlak" aria-label="Korna">📣</button>
     <button id="sifirlaBtn" class="yuvarlak" aria-label="Sıfırla">↺</button>
     <button id="vincBtn" class="yuvarlak" aria-label="Vinç">🪝</button>
+    <button id="sohbetBtn" class="yuvarlak" aria-label="Sohbet">💬</button>
   </div>
 
   <div id="direksiyonAlan">
@@ -50,6 +51,21 @@
   </div>
 
   <div id="hudMesaj"></div>
+</div>
+
+<!-- ============================== SOHBET ============================== -->
+<div id="sohbet" class="katman gizli">
+  <div class="sohbet-kart">
+    <div class="sohbet-ust">
+      <span>💬 Sohbet</span>
+      <button id="sohbetKapat" class="sohbet-x" aria-label="Kapat">✕</button>
+    </div>
+    <div id="sohbetListe" class="sohbet-liste"><div class="sohbet-bos">Henüz mesaj yok.</div></div>
+    <div class="sohbet-satir">
+      <input id="sohbetGiris" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Mesaj yaz…">
+      <button id="sohbetGonder" class="m-btn birincil kucuk">Gönder</button>
+    </div>
+  </div>
 </div>
 
 <!-- ============================== MENÜ ============================== -->
@@ -144,9 +160,26 @@
       </div>
 
       <div class="m-alt-satir">
-        <div class="seg" id="modSec">
-          <button class="seg-btn secili" data-mod="serbest">Serbest Sürüş</button>
-          <button class="seg-btn" data-mod="yaris">Meydan Okuma</button>
+        <div class="sec-grup"><span class="sec-etiket">Mod</span>
+          <div class="seg" id="modSec">
+            <button class="seg-btn secili" data-mod="serbest">Serbest Sürüş</button>
+            <button class="seg-btn" data-mod="yaris">Meydan Okuma</button>
+          </div>
+        </div>
+        <div class="sec-grup"><span class="sec-etiket">Lastik</span>
+          <div class="seg" id="lastikSec">
+            <button class="seg-btn secili" data-l="karma">Karma</button>
+            <button class="seg-btn" data-l="kar">Kar</button>
+            <button class="seg-btn" data-l="camur">Çamur</button>
+            <button class="seg-btn" data-l="asfalt">Asfalt</button>
+          </div>
+        </div>
+        <div class="sec-grup"><span class="sec-etiket">Zaman</span>
+          <div class="seg" id="zamanSec">
+            <button class="seg-btn secili" data-z="gunduz">Gündüz</button>
+            <button class="seg-btn" data-z="aksam">Akşam</button>
+            <button class="seg-btn" data-z="gece">Gece</button>
+          </div>
         </div>
         <div class="renk-sec" id="renkSec">
           <button class="renk-nokta secili" data-renk="0" style="--r:#b7202a"></button>
@@ -171,6 +204,13 @@
       <div class="isim-satir">
         <label>Sürücü adı</label>
         <input id="isimGiris" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Sürücü">
+        <label>Lastik</label>
+        <div class="seg" id="cokLastikSec">
+          <button class="seg-btn secili" data-l="karma">Karma</button>
+          <button class="seg-btn" data-l="kar">Kar</button>
+          <button class="seg-btn" data-l="camur">Çamur</button>
+          <button class="seg-btn" data-l="asfalt">Asfalt</button>
+        </div>
       </div>
 
       <div class="cok-izgara">
@@ -185,6 +225,11 @@
           <div class="seg" id="odaModSec">
             <button class="seg-btn secili" data-mod="serbest">Serbest</button>
             <button class="seg-btn" data-mod="yaris">Meydan Okuma</button>
+          </div>
+          <div class="seg" id="odaZamanSec">
+            <button class="seg-btn secili" data-z="gunduz">Gündüz</button>
+            <button class="seg-btn" data-z="aksam">Akşam</button>
+            <button class="seg-btn" data-z="gece">Gece</button>
           </div>
           <button class="m-btn birincil" id="odaKurBtn">📡 Oda Kur</button>
           <div class="ck-aciklama">Aynı Wi‑Fi ağındaysanız arkadaşın “Yakındaki Odaları Tara” ile seni görür.</div>
@@ -217,6 +262,7 @@
           <div class="lobi-liste" id="lobiListe"></div>
           <div class="m-satir">
             <button class="m-btn birincil buyuk" id="lobiBasla">▶ Oyunu Başlat</button>
+            <button class="m-btn" id="lobiSohbet">💬 Sohbet</button>
             <button class="m-btn" id="lobiAyril">Odadan Ayrıl</button>
           </div>
           <div class="ck-aciklama" id="lobiBekle">Oda sahibinin başlatması bekleniyor…</div>
@@ -233,6 +279,7 @@
     <h2>Duraklatıldı</h2>
     <div class="kart-alt" id="durakBilgi"></div>
     <button class="m-btn birincil buyuk" id="devamBtn">▶ Devam</button>
+    <button class="m-btn" id="durakAyar">⚙ Ayarlar</button>
     <button class="m-btn" id="yenidenBtn">↺ Yeniden Başlat</button>
     <button class="m-btn" id="menuyeBtn">⌂ Ana Menü</button>
   </div>
@@ -262,7 +309,7 @@
       <label>Titreşim</label>
       <button class="anahtar" id="ayarTitre">Açık</button>
     </div>
-    <div class="ck-aciklama">Grafik kalitesi bir sonraki oyunda geçerli olur.</div>
+    <div class="ck-aciklama">Grafik kalitesi anında uygulanır (gölge haritası, çözünürlük, yağış yoğunluğu).</div>
     <button class="m-btn birincil" id="ayarKapat">Kapat</button>
   </div>
 </div>

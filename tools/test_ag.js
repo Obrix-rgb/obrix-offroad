@@ -122,5 +122,29 @@ host.olay('esEklendi', { id: 'yeni000000000003', ad: 'Can' });
 h = host.al();
 ok('oyun sırasında katılım reddedildi', h.some(x => x.hedef === 'yeni000000000003' && JSON.parse(x.json).t === 'ret'));
 
+console.log('== Zaman / lastik aktarımı');
+{
+  const h3 = cihaz('hostid0000000009', 'Ali');
+  h3.AG.lastikAyarla('kar');
+  h3.AG.odaKur('kar', 'serbest', 11, 'gece');
+  let g3 = h3.al();
+  ok('oda ilanı zaman taşıyor', /"zaman":"gece"/.test(g3.find(x => x.hedef === 'JAVA_ODA_KUR').json));
+  const i3 = cihaz('istemci000000009', 'Veli');
+  i3.AG.lastikAyarla('camur');
+  i3.AG.katil('1.2.3.4', 41988);
+  i3.olay('esEklendi', { id: h3.id, ad: 'Ali' });
+  const katil = i3.al().find(x => x.json && JSON.parse(x.json).t === 'katil');
+  ok('katil mesajı lastiği taşıyor', JSON.parse(katil.json).l === 'camur');
+  h3.olay('esEklendi', { id: i3.id, ad: 'Veli' });
+  h3.olay('mesaj', { id: i3.id, veri: katil.json });
+  const hg = h3.al().find(x => x.hedef === i3.id && x.json && JSON.parse(x.json).t === 'dunya');
+  const dj = JSON.parse(hg.json);
+  ok('dunya zamanı taşıyor', dj.zaman === 'gece');
+  ok('oyuncu listesinde lastik var', dj.oyuncular.find(o => o.id === i3.id).lastik === 'camur' && dj.oyuncular[0].lastik === 'kar');
+  const k3 = h3.AG.basla();
+  ok('basla konfigü zaman taşıyor', k3.zaman === 'gece');
+  ok('dunya listesi istemcide zamanı günceller', (i3.olay('mesaj', { id: h3.id, veri: hg.json }), i3.AG.durum().zaman === 'gece'));
+}
+
 console.log('\n' + gecen + ' geçti, ' + kalan + ' kaldı');
 process.exit(kalan ? 1 : 0);

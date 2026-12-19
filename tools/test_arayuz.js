@@ -55,7 +55,7 @@ function el(id) {
 }
 for (const id of HTML_IDLER) el(id);
 // HTML'de başlangıçta gizli olanlar
-['m-tek', 'm-cok', 'hud', 'durak', 'ayar', 'guncelleme', 'lobi'].forEach(id => el(id).classList.add('gizli'));
+['m-tek', 'm-cok', 'hud', 'durak', 'ayar', 'guncelleme', 'lobi', 'sohbet'].forEach(id => el(id).classList.add('gizli'));
 
 function dugme(dataset, sinif) {
   const b = el('dugme_' + Math.random().toString(36).slice(2));
@@ -70,12 +70,20 @@ const gruplar = {
   '#modSec .seg-btn': [dugme({ mod: 'serbest' }), dugme({ mod: 'yaris' })],
   '#renkSec .renk-nokta': [0, 1, 2, 3, 4, 5, 6].map(i => dugme({ renk: String(i) })),
   '#ayarKalite .seg-btn': [dugme({ k: '0' }), dugme({ k: '1' }), dugme({ k: '2' })],
+  '#lastikSec .seg-btn': ['karma', 'kar', 'camur', 'asfalt'].map(l => dugme({ l })),
+  '#cokLastikSec .seg-btn': ['karma', 'kar', 'camur', 'asfalt'].map(l => dugme({ l })),
+  '#zamanSec .seg-btn': ['gunduz', 'aksam', 'gece'].map(z => dugme({ z })),
+  '#odaZamanSec .seg-btn': ['gunduz', 'aksam', 'gece'].map(z => dugme({ z })),
   '#odaHaritaSec .seg-btn': [dugme({ harita: 'kar' }), dugme({ harita: 'camur' }), dugme({ harita: 'sehir' })],
   '#odaModSec .seg-btn': [dugme({ mod: 'serbest' }), dugme({ mod: 'yaris' })]
 };
 gruplar['.harita-kart'][0].classList.add('secili');
 gruplar['#modSec .seg-btn'][0].classList.add('secili');
 gruplar['#renkSec .renk-nokta'][0].classList.add('secili');
+gruplar['#lastikSec .seg-btn'][0].classList.add('secili');
+gruplar['#cokLastikSec .seg-btn'][0].classList.add('secili');
+gruplar['#zamanSec .seg-btn'][0].classList.add('secili');
+gruplar['#odaZamanSec .seg-btn'][0].classList.add('secili');
 
 global.document = {
   readyState: 'complete', hidden: false,
@@ -135,6 +143,12 @@ ok('menü açıldı', !el('menu').classList.contains('gizli') && el('hud').class
 ok('sürüm yazısı', /sürüm 1\.0\.0/.test(el('surumYazi').textContent), el('surumYazi').textContent);
 ok('yükleniyor kapandı', el('yukleniyor').classList.contains('gizli'));
 
+console.log('== Zaman ayarları (dunya.js)');
+ok('sehir gece → yıldızlı cephe', DY.zamanAyar('sehir', 'gece').yildiz === 1 && DY.zamanAyar('sehir', 'gece').cephe === 'gece');
+ok('kar gündüz yıldızsız, akşam yıldızlı', DY.zamanAyar('kar', 'gunduz').yildiz === 0 && DY.zamanAyar('kar', 'aksam').yildiz > 0);
+ok('zamanAyar temel AYARLAR’ı bozmaz', DY.AYARLAR.sehir.gokUst === 0x0c1630 && DY.AYARLAR.kar.gunesGuc === 1.85);
+ok('her harita için 3 zaman', DY.ZAMANLAR.length === 3 && DY.VARSAYILAN_ZAMAN.sehir === 'aksam');
+
 console.log('== Tek başına oyun');
 el('tekBasla').dispatch('click');
 ok('oyun ekranı', !el('hud').classList.contains('gizli') && el('menu').classList.contains('gizli'));
@@ -176,6 +190,13 @@ el('duraklatBtn').dispatch('click');
 ok('duraklat açıldı', !el('durak').classList.contains('gizli'));
 ok('duraklatma bilgisi', /Kar Geçidi/.test(el('durakBilgi').textContent), el('durakBilgi').textContent);
 kare(3);
+// duraklattan ayarlar: kalite canlı uygulanır
+el('durakAyar').dispatch('click');
+ok('duraklattan ayarlar açıldı', !el('ayar').classList.contains('gizli'));
+gruplar['#ayarKalite .seg-btn'][2].dispatch('click');
+ok('oyun içinde kalite değişti', true);
+el('ayarKapat').dispatch('click');
+ok('ayar kapandı, duraklat açık kaldı', el('ayar').classList.contains('gizli') && !el('durak').classList.contains('gizli'));
 el('devamBtn').dispatch('click');
 ok('devam etti', el('durak').classList.contains('gizli'));
 el('duraklatBtn').dispatch('click');
@@ -197,6 +218,21 @@ for (const h of ['camur', 'sehir']) {
   ok(h + ' oyunu açıldı', !el('hud').classList.contains('gizli'));
   el('duraklatBtn').dispatch('click'); el('menuyeBtn').dispatch('click');
 }
+
+console.log('== Lastik ve zaman seçimi');
+gruplar['.harita-kart'].find(k => k.dataset.harita === 'sehir').dispatch('click');
+ok('şehir → zaman akşam önerildi', gruplar['#zamanSec .seg-btn'].find(b => b.dataset.z === 'aksam').classList.contains('secili'));
+ok('şehir → lastik asfalt önerildi', gruplar['#lastikSec .seg-btn'].find(b => b.dataset.l === 'asfalt').classList.contains('secili'));
+gruplar['#zamanSec .seg-btn'].find(b => b.dataset.z === 'gece').dispatch('click');
+ok('zaman gece seçildi', gruplar['#zamanSec .seg-btn'].find(b => b.dataset.z === 'gece').classList.contains('secili'));
+gruplar['#lastikSec .seg-btn'].find(b => b.dataset.l === 'kar').dispatch('click');
+ok('lastik kar seçildi', gruplar['#lastikSec .seg-btn'].find(b => b.dataset.l === 'kar').classList.contains('secili'));
+el('tekBasla').dispatch('click');
+kare(30);
+ok('şehir + gece + kar lastiği ile oyun açıldı', !el('hud').classList.contains('gizli'));
+el('duraklatBtn').dispatch('click');
+ok('duraklatma bilgisi zamanı gösterir', /Gece/.test(el('durakBilgi').textContent), el('durakBilgi').textContent);
+el('menuyeBtn').dispatch('click');
 
 console.log('== Meydan okuma modu');
 gruplar['.harita-kart'][0].dispatch('click');
@@ -241,6 +277,17 @@ window.__or.olay('mesaj', { id: 'veli000000000002', veri: JSON.stringify({ t: 'k
 ok('ikinci oyuncu lobide', /Veli/.test(el('lobiListe').innerHTML), el('lobiListe').innerHTML.replace(/<[^>]+>/g, ' ').slice(0, 90));
 el('lobiAyril').dispatch('click');
 ok('odadan ayrıldı', el('lobi').classList.contains('gizli'));
+// sohbet (lobi)
+el('odaKurBtn').dispatch('click');
+el('lobiSohbet').dispatch('click');
+ok('sohbet paneli açıldı', !el('sohbet').classList.contains('gizli'));
+el('sohbetGiris').value = 'merhaba';
+el('sohbetGonder').dispatch('click');
+ok('sohbet mesajı gönderildi', /merhaba/.test(el('sohbetListe').innerHTML), el('sohbetListe').innerHTML.slice(0, 90));
+window.__or.olay('mesaj', { id: 'veli000000000002', veri: JSON.stringify({ t: 's', i: 'veli000000000002', m: 'selam', ad: 'Veli' }) });
+ok('gelen sohbet listeye eklendi', /selam/.test(el('sohbetListe').innerHTML), el('sohbetListe').innerHTML.slice(0, 120));
+ok('geri tuşu sohbeti kapatır', window.__or.geri() === true && el('sohbet').classList.contains('gizli'));
+el('lobiAyril').dispatch('click');
 window.__or.olay('odalar', []);
 window.__or.olay('wifiDurum', 'Taranıyor…');
 ok('wifi durum yazısı', el('wifiDurum').textContent === 'Taranıyor…');

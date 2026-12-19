@@ -20,6 +20,14 @@
     { ad: 'kar_yol', mu: 0.60, yuv: 0.022, renk: [0.74, 0.79, 0.87], iz: 1 }
   ];
 
+  // Lastik türleri: yüzey sırasına göre μ çarpanı (YUZEYLER: asfalt, kar, camur, su, toprak, cimen, kaldirim, kar_yol)
+  var LASTIKLER = {
+    karma:  { ad: 'Karma',  kat: [1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00] },
+    kar:    { ad: 'Kar',    kat: [0.92, 1.36, 0.90, 0.85, 0.95, 0.92, 0.90, 1.30] },
+    camur:  { ad: 'Çamur',  kat: [0.86, 0.94, 1.45, 1.30, 1.24, 1.14, 0.86, 1.00] },
+    asfalt: { ad: 'Asfalt', kat: [1.16, 0.56, 0.60, 0.50, 0.80, 0.85, 1.10, 0.70] }
+  };
+
   var ARAC = {
     kutle: 1800,
     Ix: 760, Iy: 2700, Iz: 760,     // gövde eksenlerinde eylemsizlik (sağ, yukarı, ileri)
@@ -563,8 +571,10 @@
   };
 
   // ============================================================ ARAÇ
-  function aracUret(x, z, aci) {
+  function aracUret(x, z, aci, lastikAd) {
+    var lt = LASTIKLER[lastikAd] ? lastikAd : 'karma';
     var a = {
+      lastik: lt, lastikKat: LASTIKLER[lt].kat,
       x: x, y: 0, z: z,
       vx: 0, vy: 0, vz: 0,
       q: qYaw(aci || 0),
@@ -737,6 +747,7 @@
       t.yuzey = yz;
       var oz = YUZEYLER[yz];
       var mu = oz.mu;
+      if (a.lastikKat) mu *= a.lastikKat[yz];
       // çamurda/karda yüksek hızda biraz daha az tutunma
       if (yz === YUZEY.KAR || yz === YUZEY.KAR_YOL) mu *= lerp(1.05, 0.85, kis(Math.abs(vLong) / 25, 0, 1));
 
@@ -946,6 +957,7 @@
     YUZEY: YUZEY,
     YUZEYLER: YUZEYLER,
     ARAC: ARAC,
+    LASTIKLER: LASTIKLER,
     Arazi: Arazi,
     aracUret: aracUret,
     adim: adim,

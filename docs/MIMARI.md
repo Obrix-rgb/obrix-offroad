@@ -53,11 +53,16 @@ Her alt adımda (60 Hz'de 2 alt adım):
 Vites: otomatik eşikler (24/46/72/104/150 km/s), dururken frene basınca geri vites (−1), gaza basınca 1.
 Motor: tork eğrisi (tepe 3300 d/d, kenarlarda %55), 6100'de kesici, rölanti 850 d/d.
 
-Test: `tools/test_fizik.js` — 43 kontrol (kararlılık, sürüş, fren, geri, direksiyon, devrilme, çarpışma, vinç, kapı, asfalt/kar karşılaştırması).
+Test: `tools/test_fizik.js` — 47 kontrol (kararlılık, sürüş, fren, geri, direksiyon, devrilme, çarpışma, vinç, kapı, asfalt/kar karşılaştırması, lastikler).
 
 ## dunya.js
 
 - `AYARLAR`: harita başına gökyüzü renkleri, sis, ışık şiddetleri, güneş yönü, yağış sayıları.
+- `ZAMAN_AYAR` + `zamanAyar(harita, zaman)`: Gündüz / Akşam / Gece için AYARLAR'ın üzerine yazılan farklar
+  (gökyüzü, sis, güneş/ay, `yildiz` yoğunluğu, şehirde `cephe: 'gece'` → MeshStandardMaterial + emissiveMap, `hale`).
+  `AYARLAR`'ı değiştirmez. `VARSAYILAN_ZAMAN`: kar/camur → gunduz, sehir → aksam.
+- `kaliteUygula(d, kalite)`: gölge haritası boyutu (512/1024/2048, gerekirse yeniden yaratılır), yağış çizim aralığı.
+- `kur(renderer, arazi, kalite, zaman)`: sahneyi `zamanAyar` sonucuna göre kurar.
 - `araziMesh`: PlaneGeometry(800, 800, 160, 160), köşe yükseklikleri + köşe renkleri (yüzey rengi × fbm lekesi,
   yamaç koyulaştırma), detay dokusu, `computeVertexNormals`.
 - Ağaçlar: 3 InstancedMesh (gövde + 2 koni); kayalar: InstancedMesh icosahedron.
@@ -95,22 +100,25 @@ Taşıma Java'da; `ag.js` mesajların anlamını yönetir. Tüm mesajlar JSON ne
 | t | yön | içerik |
 |---|---|---|
 | `merhaba` | Java (TCP el sıkışma) | `n` oyun kimliği, `ad`, `port`, `kod` (versionCode) |
-| `katil` | istemci → host | `ad`, `renk` |
-| `dunya` | host → istemci | `harita`, `mod`, `tohum`, `oyuncular`, `host` |
+| `katil` | istemci → host | `ad`, `renk`, `l` (lastik: karma/kar/camur/asfalt) |
+| `dunya` | host → istemci | `harita`, `mod`, `tohum`, `zaman`, `oyuncular`, `host` |
 | `o` | host → herkes | oyuncu listesi |
 | `basla` | host → herkes | — (istemci `dunya`daki parametrelerle oyunu başlatır) |
 | `d` | herkes → herkes | durum: `p` [x,y,z], `q` quaternion, `h` km/s, `s` direksiyon, `k` kapı, `f` fren, `v` vites |
-| `s` | herkes → herkes | sohbet (kullanılmıyor şimdilik; altyapı var) |
+| `s` | herkes → herkes | sohbet: `m` metin, `ad` (lobide ve oyun içinde, 💬 paneli) |
 | `h` | herkes → herkes | korna |
 | `b` | herkes → herkes | bitiş süresi (ms) |
 | `gitti` | host → herkes | ayrılan oyuncu |
 | `ret` | host → istemci | oyun başladıktan sonra katılma reddi |
 
 Host, istemcilerden gelen `d`/`s`/`h`/`b` mesajlarını diğer istemcilere dağıtır; kendi mesajlarını `*` ile herkese yollar.
+`oyuncular` kaydı: `{id, ad, renk, lastik}`.
 
 ## uygulama.js
 
 - Durum makinesi: `yukleniyor → menu → oyun ⇄ durak → menu`.
+- Sohbet: `sohbetKayit` (en son 40), `#sohbet` paneli; lobide de çalışır (`mesajGeldi` `s` türünü `oturum` şartından önce işler).
+- Ayarlar: `AYAR.kalite` değişince `kaliteUygula()` → `pencereBoyut()` + `DY.kaliteUygula` + kamera far; duraklat kartından da açılır.
 - Oyun döngüsü: `requestAnimationFrame`, dt ≤ 50 ms, 2 fizik alt adımı.
 - Kamera: 3 mod (takip / kaput / uzak), hıza göre FOV ve mesafe, çarpmada sarsıntı.
 - Giriş: dokunmatik pedallar + sürüklemeli direksiyon + düğmeler; masaüstünde klavye (WASD/oklar/C/H/V/R/Esc).

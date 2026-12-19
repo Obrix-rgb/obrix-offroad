@@ -7,6 +7,14 @@
 
   var RENK_HEX = ['#e05252', '#ff8a2a', '#4f8fe0', '#46a35b', '#e8eef7', '#8b93a0', '#e2c044'];
   var HARITA_AD = { kar: 'Kar Geçidi', camur: 'Çamur Ormanı', sehir: 'Şehir' };
+  var ZAMAN_AD = { gunduz: 'Gündüz', aksam: 'Akşam', gece: 'Gece' };
+  var LASTIK_AD = { karma: 'Karma', kar: 'Kar', camur: 'Çamur', asfalt: 'Asfalt' };
+  // Harita seçilince önerilen zaman + lastik
+  var HARITA_ONERI = {
+    kar: { zaman: 'gunduz', lastik: 'kar' },
+    camur: { zaman: 'gunduz', lastik: 'camur' },
+    sehir: { zaman: 'aksam', lastik: 'asfalt' }
+  };
 
   // ------------------------------------------------------------ durum
   var AYAR = { ses: 1, seviye: 0.8, kalite: 2, titre: 1 };
@@ -14,8 +22,9 @@
   var ekran = 'yukleniyor';
   var ayarAcik = false;
   var engelAcik = false;
-  var secili = { harita: 'kar', mod: 'serbest', renk: 0 };
-  var odaSec = { harita: 'kar', mod: 'serbest' };
+  var secili = { harita: 'kar', mod: 'serbest', renk: 0, lastik: 'karma', zaman: 'gunduz' };
+  var odaSec = { harita: 'kar', mod: 'serbest', zaman: 'gunduz' };
+  var sohbetAcik = false, sohbetKayit = [];
 
   var renderer = null, kamera = null;
   var dunya = null, arazi = null, oturum = null, benimOyuncu = null;
@@ -74,6 +83,76 @@
 
   function titret() { try { if (window.OR && AYAR.titre) OR.titret(); } catch (e) { } }
 
+  // ------------------------------------------------------------ sohbet (çok oyunculu)
+  function sohbetCiz() {
+    var el = $('sohbetListe');
+    if (!el) return;
+    if (!sohbetKayit.length) { el.innerHTML = '<div class="sohbet-bos">Henüz mesaj yok.</div>'; return; }
+    var h = '';
+    for (var i = 0; i < sohbetKayit.length; i++) {
+      var s = sohbetKayit[i];
+      h += '<div class="sohbet-satir"><span class="sohbet-kim' + (s.benim ? ' benim' : '') + '">' + kacis(s.ad) + '</span>'
+        + '<span class="sohbet-zaman">' + s.saat + '</span><div>' + kacis(s.metin) + '</div></div>';
+    }
+    el.innerHTML = h;
+  }
+
+  function sohbetEkle(ad, metin, benim) {
+    var d = new Date();
+    var saat = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    sohbetKayit.push({ ad: ad, metin: String(metin || '').slice(0, 80), benim: !!benim, saat: saat });
+    if (sohbetKayit.length > 40) sohbetKayit.shift();
+    if (sohbetAcik) sohbetCiz();
+  }
+
+  function sohbetAc() {
+    if (AG.durum().rol === 'yok') { bildirim('Sohbet için bir odaya katıl', 'uyari'); return; }
+    sohbetAcik = true;
+    $('sohbet').classList.remove('gizli');
+    sohbetCiz();
+    try { $('sohbetGiris').focus(); } catch (e) { }
+  }
+
+  function sohbetKapatPanel() {
+    sohbetAcik = false;
+    $('sohbet').classList.add('gizli');
+  }
+
+  function sohbetGonder() {
+    var g = $('sohbetGiris');
+    var metin = String(g.value || '').trim();
+    if (!metin) return;
+    if (AG.durum().rol === 'yok') { bildirim('Sohbet için bir odaya katıl', 'uyari'); return; }
+    AG.sohbet(metin);
+    sohbetEkle(AG.isim() + ' (sen)', metin, true);
+    g.value = '';
+    SES.tik();
+  }
+
+  function segSync() {
+    var ls = document.querySelectorAll('#lastikSec .seg-btn');
+    for (var i = 0; i < ls.length; i++) ls[i].classList.toggle('secili', ls[i].dataset.l === secili.lastik);
+    var cs = document.querySelectorAll('#cokLastikSec .seg-btn');
+    for (var j = 0; j < cs.length; j++) cs[j].classList.toggle('secili', cs[j].dataset.l === secili.lastik);
+    var zs = document.querySelectorAll('#zamanSec .seg-btn');
+    for (var k = 0; k < zs.length; k++) zs[k].classList.toggle('secili', zs[k].dataset.z === secili.zaman);
+  }
+
+  function odaZamanSync() {
+    var zs = document.querySelectorAll('#odaZamanSec .seg-btn');
+    for (var i = 0; i < zs.length; i++) zs[i].classList.toggle('secili', zs[i].dataset.z === odaSec.zaman);
+  }
+
+  /** Grafik kalitesini canlı sahneye uygula (duraklat/ayarlar sırasında da). */
+  function kaliteUygula() {
+    if (renderer) pencereBoyut();
+    if (dunya) { try { DY.kaliteUygula(dunya, AYAR.kalite); } catch (e) { } }
+    if (kamera) {
+      var yeniFar = AYAR.kalite === 0 ? 800 : 1500;
+      if (kamera.far !== yeniFar) { kamera.far = yeniFar; kamera.updateProjectionMatrix(); }
+    }
+  }
+
   // ------------------------------------------------------------ ekran / menü
   function menuGit(id) {
     var sayfalar = document.querySelectorAll('.m-sayfa');
@@ -82,6 +161,7 @@
 
   function menuAc() {
     ekran = 'menu';
+    if (sohbetAcik) sohbetKapatPanel();
     $('hud').classList.add('gizli');
     $('durak').classList.add('gizli');
     $('menu').classList.remove('gizli');
@@ -120,13 +200,14 @@
 
   function oyuncuYap(o, sira) {
     var yer = baslangicYeri(sira);
-    var arac = FZ.aracUret(yer.x, yer.z, yer.aci);
+    var arac = FZ.aracUret(yer.x, yer.z, yer.aci, o.lastik);
     FZ.aracKoy(arac, arazi, yer.x, yer.z, yer.aci);
     for (var i = 0; i < 4; i++) { arac.teker[i].sik = 0.096; arac.teker[i].temas = 1; }
     var benim = o.id === oturum.benimId;
     var gorsel = AR.aracGorsel(dunya.sahne, (o.renk | 0), benim);
     return {
       id: o.id, ad: o.ad || 'Sürücü', renk: ((o.renk | 0) % 7 + 7) % 7, benim: benim,
+      lastik: FZ.LASTIKLER[o.lastik] ? o.lastik : 'karma',
       arac: arac, gorsel: gorsel, kapi: 0, bitis: 0, hedef: null, gorunur: true
     };
   }
@@ -187,7 +268,7 @@
     oyunKapat();
     var harita = konfig.harita || 'kar';
     arazi = new FZ.Arazi(harita, konfig.tohum || 1);
-    dunya = DY.kur(renderer, arazi, AYAR.kalite);
+    dunya = DY.kur(renderer, arazi, AYAR.kalite, konfig.zaman);
     EF.izBaslat(dunya.sahne);
     EF.parcacikBaslat(dunya.sahne);
     EF.temizle();
@@ -196,7 +277,8 @@
 
     oturum = {
       harita: harita, mod: konfig.mod === 'yaris' ? 'yaris' : 'serbest',
-      tohum: konfig.tohum || 1, rol: konfig.rol || 'solo', benimId: konfig.benimId || 'yerel',
+      tohum: konfig.tohum || 1, zaman: konfig.zaman || 'gunduz',
+      rol: konfig.rol || 'solo', benimId: konfig.benimId || 'yerel',
       oyuncular: [], kapiSira: 0, bitisMs: 0, yarisBitti: false, baslama: performance.now(), rekor: 0
     };
     var liste = konfig.oyuncular && konfig.oyuncular.length ? konfig.oyuncular : [{ id: oturum.benimId, ad: 'Sürücü', renk: 0 }];
@@ -233,7 +315,7 @@
     if (ekran !== 'oyun' || !oturum) return;
     ekran = 'durak';
     $('durak').classList.remove('gizli');
-    $('durakBilgi').textContent = HARITA_AD[oturum.harita] + ' · ' +
+    $('durakBilgi').textContent = HARITA_AD[oturum.harita] + ' · ' + (ZAMAN_AD[oturum.zaman] || '') + ' · ' +
       (oturum.mod === 'yaris' ? 'Meydan Okuma' : 'Serbest Sürüş') +
       (oturum.rol !== 'solo' ? ' · Çok Oyunculu' : '');
     $('yenidenBtn').classList.toggle('gizli', oturum.rol !== 'solo');
@@ -539,15 +621,21 @@
 
     hudSon.zaman += 1;
     if (hudSon.zaman % 18 === 0 || zorla) {
-      // oyuncu listesi
+      // oyuncu listesi (çok oyunculu): yarışta kapı sayısına, serbestte hıza göre sıralı
       if (oturum.rol !== 'solo') {
-        var sira = oturum.oyuncular.slice().sort(function (x, y) { return (y.kapi | 0) - (x.kapi | 0); });
+        var yarisMi = oturum.mod === 'yaris';
+        var sira = oturum.oyuncular.slice().sort(function (x, y) {
+          if (yarisMi) return (y.kapi | 0) - (x.kapi | 0);
+          return (y.arac.hizKm || 0) - (x.arac.hizKm || 0);
+        });
         var h = '';
         for (var i = 0; i < sira.length; i++) {
           var p = sira[i];
+          var ek = yarisMi
+            ? ((p.kapi | 0) + '/' + arazi.kapilar.length + (p.bitis ? ' · ' + sureMetin(p.bitis) : ''))
+            : (Math.round(p.arac.hizKm || 0) + ' km/s');
           h += '<div class="liste-satir"><span class="liste-nokta" style="background:' + RENK_HEX[p.renk % 7] + '"></span>'
-            + kacis(p.ad) + (p.benim ? ' (sen)' : '') + ' · ' + (p.kapi | 0) + '/' + arazi.kapilar.length
-            + (p.bitis ? ' · ' + sureMetin(p.bitis) : '') + '</div>';
+            + kacis(p.ad) + (p.benim ? ' (sen)' : '') + ' · ' + ek + '</div>';
         }
         $('oyuncuListe').innerHTML = h;
       }
@@ -623,6 +711,13 @@
 
   // ------------------------------------------------------------ ağ mesajları (oyun içi)
   function mesajGeldi(id, m) {
+    if (!m) return;
+    // sohbet lobide de (oyun başlamadan) çalışır
+    if (m.t === 's') {
+      sohbetEkle(m.ad || 'Oyuncu', m.m, false);
+      if (!sohbetAcik) bildirim((m.ad || 'Oyuncu') + ': ' + m.m);
+      return;
+    }
     if (!oturum) return;
     var p = oyuncuBul(id);
     if (m.t === 'd') {
@@ -630,8 +725,6 @@
       if (!p || p.benim) return;
       p.hedef = { p: m.p, q: m.q, h: m.h, s: m.s, k: m.k, f: m.f, v: m.v, t: performance.now() };
       p.kapi = m.k | 0;
-    } else if (m.t === 's') {
-      bildirim((m.ad || 'Oyuncu') + ': ' + m.m);
     } else if (m.t === 'h') {
       if (p && !p.benim) SES.carpma(0.05);   // uzaktan korna: kısa bip
       try { kornaUzaktan(); } catch (e) { }
@@ -675,14 +768,43 @@
     document.querySelectorAll('[data-git]').forEach(function (b) {
       b.addEventListener('click', function () { SES.tik(); menuGit(b.dataset.git); });
     });
-    // harita kartları
+    // harita kartları (seçilince önerilen zaman + lastik de ayarlanır)
     document.querySelectorAll('.harita-kart').forEach(function (k) {
       k.addEventListener('click', function () {
         secili.harita = k.dataset.harita;
         document.querySelectorAll('.harita-kart').forEach(function (x) { x.classList.toggle('secili', x === k); });
+        var on = HARITA_ONERI[secili.harita];
+        if (on) { secili.zaman = on.zaman; secili.lastik = on.lastik; segSync(); }
         SES.tik();
       });
     });
+    // lastik
+    ['#lastikSec', '#cokLastikSec'].forEach(function (sec) {
+      document.querySelectorAll(sec + ' .seg-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          secili.lastik = b.dataset.l || 'karma';
+          segSync();
+          SES.tik();
+        });
+      });
+    });
+    // zaman
+    document.querySelectorAll('#zamanSec .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        secili.zaman = b.dataset.z || 'gunduz';
+        segSync();
+        SES.tik();
+      });
+    });
+    // sohbet
+    $('sohbetBtn').addEventListener('click', function () { SES.tik(); sohbetAc(); });
+    $('lobiSohbet').addEventListener('click', function () { SES.tik(); sohbetAc(); });
+    $('sohbetKapat').addEventListener('click', function () { SES.tik(); sohbetKapatPanel(); });
+    $('sohbetGonder').addEventListener('click', function () { sohbetGonder(); });
+    $('sohbetGiris').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); sohbetGonder(); }
+    });
+    $('durakAyar').addEventListener('click', function () { SES.tik(); ayarAc(); });
     // mod
     document.querySelectorAll('#modSec .seg-btn').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -704,9 +826,10 @@
       var tohum = ((Math.random() * 1e9) | 0) + 1;
       var id = AG.benimId() || 'yerel';
       AG.renkAyarla(secili.renk);
+      AG.lastikAyarla(secili.lastik);
       oyunBasla({
-        harita: secili.harita, mod: secili.mod, tohum: tohum,
-        oyuncular: [{ id: id, ad: AG.isim(), renk: secili.renk }],
+        harita: secili.harita, mod: secili.mod, tohum: tohum, zaman: secili.zaman,
+        oyuncular: [{ id: id, ad: AG.isim(), renk: secili.renk, lastik: secili.lastik }],
         rol: 'solo', benimId: id
       });
     });
@@ -730,6 +853,7 @@
         AYAR.kalite = +b.dataset.k;
         ayarYaz('kalite', String(AYAR.kalite));
         ayarYansit();
+        kaliteUygula();
       });
     });
     $('ayarTitre').addEventListener('click', function () {
@@ -762,6 +886,8 @@
       b.addEventListener('click', function () {
         odaSec.harita = b.dataset.harita;
         document.querySelectorAll('#odaHaritaSec .seg-btn').forEach(function (x) { x.classList.toggle('secili', x === b); });
+        var on = HARITA_ONERI[odaSec.harita];
+        if (on) { odaSec.zaman = on.zaman; odaZamanSync(); }
       });
     });
     document.querySelectorAll('#odaModSec .seg-btn').forEach(function (b) {
@@ -770,13 +896,21 @@
         document.querySelectorAll('#odaModSec .seg-btn').forEach(function (x) { x.classList.toggle('secili', x === b); });
       });
     });
+    document.querySelectorAll('#odaZamanSec .seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        odaSec.zaman = b.dataset.z || 'gunduz';
+        odaZamanSync();
+        SES.tik();
+      });
+    });
     $('odaKurBtn').addEventListener('click', function () {
       SES.baslat(); SES.tik();
       var v = $('isimGiris').value.trim() || 'Sürücü';
       AG.isimAyarla(v);
       AG.renkAyarla(secili.renk);
+      AG.lastikAyarla(secili.lastik);
       var tohum = ((Math.random() * 1e9) | 0) + 1;
-      AG.odaKur(odaSec.harita, odaSec.mod, tohum);
+      AG.odaKur(odaSec.harita, odaSec.mod, tohum, odaSec.zaman);
     });
     $('odaTaramaBtn').addEventListener('click', function () {
       SES.baslat(); SES.tik();
@@ -793,6 +927,7 @@
       if (!b) return;
       SES.baslat(); SES.tik();
       AG.renkAyarla(secili.renk);
+      AG.lastikAyarla(secili.lastik);
       var v = $('isimGiris').value.trim() || 'Sürücü';
       AG.isimAyarla(v);
       AG.katil(b.dataset.ip, +b.dataset.port);
@@ -878,6 +1013,7 @@
       else if (k === 'h' || k === 'H') { klavye.korna = true; kornaBas(); }
       else if (k === 'v' || k === 'V') vincDegistir();
       else if (k === 'r' || k === 'R') sifirla();
+      else if (k === 'Enter') { if (ekran === 'oyun' && oturum && oturum.rol !== 'solo') { sohbetAc(); e.preventDefault(); } }
       else if (k === 'Escape') { if (ekran === 'oyun') duraklat(); else if (ekran === 'durak') devamEt(); }
     });
     window.addEventListener('keyup', function (e) {
@@ -907,6 +1043,7 @@
     for (var j = 0; j < d.oyuncular.length; j++) {
       var o = d.oyuncular[j];
       h += '<div class="lobi-satir"><span class="lobi-nokta" style="background:' + RENK_HEX[((o.renk | 0) % 7 + 7) % 7] + '"></span><b>' + kacis(o.ad) + '</b>'
+        + (o.lastik && o.lastik !== 'karma' ? ' <span style="color:#93a6bf">· ' + (LASTIK_AD[o.lastik] || '') + ' lastik</span>' : '')
         + (o.id === AG.benimId() ? ' <span style="color:#93a6bf">(sen)</span>' : '')
         + (j === 0 ? ' <span style="color:#ffb26b">· oda sahibi</span>' : '')
         + '</div>';
@@ -921,7 +1058,7 @@
     } else {
       var bagli = AG.durum().bagli;
       $('lobiBekle').textContent = bagli
-        ? ('Oda: ' + (HARITA_AD[d.harita] || d.harita) + ' · ' + (d.mod === 'yaris' ? 'Meydan Okuma' : 'Serbest') + ' — oda sahibinin başlatması bekleniyor…')
+        ? ('Oda: ' + (HARITA_AD[d.harita] || d.harita) + ' · ' + (ZAMAN_AD[d.zaman] || '') + ' · ' + (d.mod === 'yaris' ? 'Meydan Okuma' : 'Serbest') + ' — oda sahibinin başlatması bekleniyor…')
         : 'Bağlanılıyor…';
       if (bagli) $('lobiDurum').textContent = 'Odaya bağlandın ✓';
     }
@@ -937,7 +1074,8 @@
     for (var i = 0; i < liste.length; i++) {
       var o = liste[i];
       h += '<button class="oda-item" data-ip="' + kacis(o.ip) + '" data-port="' + (o.port | 0) + '">'
-        + '<span><b>' + kacis(o.ad || 'Oda') + '</b><small>' + (HARITA_AD[o.harita] || o.harita) + ' · '
+        + '<span><b>' + kacis(o.ad || 'Oda') + '</b><small>' + (HARITA_AD[o.harita] || o.harita)
+        + (o.zaman ? ' · ' + (ZAMAN_AD[o.zaman] || '') : '') + ' · '
         + (o.mod === 'yaris' ? 'Meydan Okuma' : 'Serbest') + ' · ' + (o.oyuncu | 0) + ' oyuncu</small></span>'
         + '<span class="oda-git">KATIL ›</span></button>';
     }
@@ -971,6 +1109,7 @@
       var d = AG.durum();
       if (d.rol === 'yok' || d.rol === 'istemci') {
         AG.renkAyarla(secili.renk);
+        AG.lastikAyarla(secili.lastik);
         AG.katil(ip, 0);
         bildirim('Odacı aranıyor…');
       }
@@ -1094,6 +1233,7 @@
     olay: function (tur, veri) { try { AG.olay(tur, veri); } catch (e) { } },
     geri: function () {
       if (engelAcik) return true;                    // güncelleme kaplaması kapanmaz
+      if (sohbetAcik) { sohbetKapatPanel(); return true; }
       if (ayarAcik) { ayarKapat(); return true; }
       if (ekran === 'durak') { devamEt(); return true; }
       if (ekran === 'oyun') { duraklat(); return true; }

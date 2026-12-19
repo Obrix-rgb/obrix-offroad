@@ -498,20 +498,25 @@ public final class MainActivity extends Activity implements WifiDirect.Geri, Ag.
         }
     }
 
+    private void kapat() {
+        super.onBackPressed();
+    }
+
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
         if (web == null) {
-            super.onBackPressed();
+            kapat();
             return;
         }
+        // JS "true" derse geri tuşu arayüzde işlendi (menü/durak/kaplama); değilse uygulamadan çık.
         web.evaluateJavascript(
                 "(window.__or && window.__or.geri) ? String(window.__or.geri()) : 'false'",
                 new ValueCallback<String>() {
                     @Override
                     public void onReceiveValue(String v) {
                         if (v == null || !v.contains("true")) {
-                            onBackPressed();
+                            kapat();
                         }
                     }
                 });

@@ -129,7 +129,8 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------------- HUD ---------------- */
 #hud { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
-#hud > * { pointer-events: auto; }
+/* HUD kapları kendi başına dokunma yakalamaz; yalnız düğmeler/pedallar/direksiyon yakalar */
+#hud > * { pointer-events: none; }
 
 .hud-sol {
   position: absolute; left: calc(env(safe-area-inset-left, 0px) + 12px); top: calc(env(safe-area-inset-top, 0px) + 8px);

@@ -1,0 +1,9 @@
+{
+  "kod": 10001,
+  "ad": "1.0.1",
+  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.0.1/Offroad-1.0.1.apk",
+  "sha256": "1c8d4bfcd706bb4445dfe9254479d0bd17704fc86e92f0fff20f1d57877a3096",
+  "zorunlu": true,
+  "yayin": "2026-12-19",
+  "notlar": "• Düzeltme: geri tuşu ana menüde uygulamayı kapatmıyordu (JS geri dönüşü döngüye giriyordu) — artık ana menüde geri tuşu uygulamadan çıkarır.\n• Düzeltme: HUD'un üst köşe panelleri dokunmayı yakalayabiliyordu; artık dokunmayı yalnız düğmeler, pedallar ve direksiyon alanı alır.\n• Not: 1.0.0 kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — 'GitHub'dan İndir' tarayıcıyı açar."
+}

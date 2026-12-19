@@ -1,11 +1,11 @@
 {
   "surum": 1,
-  "kod": 10000,
-  "ad": "1.0.0",
-  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.0.0/Offroad-1.0.0.apk",
-  "sha256": "1db2889933c8981707e87b0e1e374a1472e1827f2e375262141d6e023074a7d8",
+  "kod": 10001,
+  "ad": "1.0.1",
+  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.0.1/Offroad-1.0.1.apk",
+  "sha256": "1c8d4bfcd706bb4445dfe9254479d0bd17704fc86e92f0fff20f1d57877a3096",
   "zorunlu": true,
   "yayin": "2026-12-19",
-  "notlar": "• İlk sürüm — üç harita: Kar Geçidi (tipili karlı dağ yolu), Çamur Ormanı (yağmur + bataklık), Şehir (akşam, gökdelenler, ışıklı caddeler)\n• 4 tekerlekli süspansiyonlu araç fiziği: yanal kayma, el freni, otomatik vites + geri vites, yüzey başına tutunma (kar/çamur/asfalt)\n• Vinç: ileri yöndeki en yakın ağaca halat atıp çeker\n• Prosedürel SUV görünümü, gerçek far ışıkları, teker izleri, kar tozu/çamur sıçraması, WebAudio ile sentezlenen motor ve yol sesleri\n• İki mod: Serbest Sürüş ve Meydan Okuma (sıralı kapılar, süre + rekor)\n• Çok oyunculu: aynı Wi-Fi ağında oda keşfi ya da Wi-Fi Direct ile bağlanma; canlı sıralama, korna\n• Zorunlu güncelleme: imzalı update.json; yeni sürüm çıkınca oyun kilitlenir, İndir tarayıcıyı açar",
-  "imza": "MEUCIQDgWPlJ6jhpvGUuGeY3cZ2E5K63mEc3Oo+yKOdpzndi7wIgIYZFj3ENyx85GJhvakb5VkLPdYQH0G8RoRxjc95Qfn4="
+  "notlar": "• Düzeltme: geri tuşu ana menüde uygulamayı kapatmıyordu (JS geri dönüşü döngüye giriyordu) — artık ana menüde geri tuşu uygulamadan çıkarır.\n• Düzeltme: HUD'un üst köşe panelleri dokunmayı yakalayabiliyordu; artık dokunmayı yalnız düğmeler, pedallar ve direksiyon alanı alır.\n• Not: 1.0.0 kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — 'GitHub'dan İndir' tarayıcıyı açar.",
+  "imza": "MEQCIHzB9OjpQ/a8PspeL3Egv6OtI5+uLPm0ul9i5QCn+EZSAiAjjTo/bgHEww/A73JCkswu0HNKqHv094kiVLy/2evYLA=="
 }

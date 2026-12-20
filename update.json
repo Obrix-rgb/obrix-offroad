@@ -1,11 +1,11 @@
 {
   "surum": 1,
-  "kod": 10002,
-  "ad": "1.1.0",
-  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.1.0/Offroad-1.1.0.apk",
-  "sha256": "215faad84acf4dcdde69c4a04379d0c837ee5f8d8ebca516e8ac70e881db4252",
+  "kod": 10003,
+  "ad": "1.2.0",
+  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.2.0/Offroad-1.2.0.apk",
+  "sha256": "77a7a639bbffbeefcd5bfb4d4c7535377d55691a28b69894145fc0200eef4430",
   "zorunlu": true,
-  "yayin": "2026-12-19",
-  "notlar": "• Yeni: Sohbet (💬) — lobide ve oyun içinde yazılı sohbet paneli (HUD'daki 💬 düğmesi ya da Enter).\n• Yeni: Zaman seçimi (Gündüz / Akşam / Gece) — her haritada ayrı gökyüzü, sis, güneş/ay ve yıldızlar; gece şehirde pencereler ve sokak lambaları parlar, farlar asıl ışık olur. Harita seçilince önerilen zaman otomatik gelir.\n• Yeni: Lastik seçimi — Karma / Kar / Çamur / Asfalt (yüzey başına tutunma değişir; haritaya göre öneri). Çok oyunculuda her oyuncu kendi lastiğini seçer.\n• Yeni: Grafik kalitesi artık anında uygulanır (gölge haritası 512/1024/2048, çözünürlük, yağış yoğunluğu, çizim mesafesi); duraklat menüsüne \"⚙ Ayarlar\" eklendi.\n• Çok oyunculu: serbest modda canlı sıralama artık hıza göre; yarışta kapı sayısına göre. Oda sahibi zamanı da seçer; oda listesinde ve lobide zaman/lastik görünür.\n• Not: 1.0.x kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — \"GitHub'dan İndir\" tarayıcıyı açar.",
-  "imza": "MEUCIQCA+gWjwNfoHmcZeZ24TjaTEb8RhgUD1rRI3Xbm2/XKQgIgFVHlZTp4gzrLZRlaAHemroJBG8wFbxDMMV505EuXFPE="
+  "yayin": "2026-12-20",
+  "notlar": "• GRAFİK YENİLEME: teker boşlukları gövdeye oyulmuş yeni SUV modeli (belirgin çamurluklar, daralan tavan, yumuşak kenarlar).\n• Gölgeler artık gerçekten çalışıyor (gölge kamerası 110 m alanı kapsıyor) + aracın altına yumuşak kontak gölgesi.\n• Zemine kabartma hissi veren normal haritası; kar/çamur haritalarında tekerlek izli yol şeridi.\n• Ufukta dağ silüeti (karlı haritada karla kaplı), karlı ağaçlarda kar şapkası.\n• Sinematik vinyet; kapı tabelaları iki yüzlü — artık her yönden düz okunuyor (eskiden \"KAPI\" ayna yazıyordu).\n• Işık/parlaklık dengesi yenilendi (daha az yıkanmış kar, daha kontrastlı güneş).\n• Not: 1.0.x/1.1.0 kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — \"GitHub'dan İndir\" tarayıcıyı açar.",
+  "imza": "MEQCIGdtxZ9p0iupapBOonqj+8VkoW6Jg24MnyAspJYyc5BrAiA7QriXy16thSQ4sWVpcYaubKk0Vl+ldSAPr/zQk2ukrA=="
 }

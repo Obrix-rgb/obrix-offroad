@@ -6,25 +6,28 @@ var DY = (function () {
 
   var AYARLAR = {
     kar: {
-      gokUst: 0x5a7fb3, gokUfuk: 0xd8e4f1, sis: 0xc9d8e8, sisYakin: 45, sisUzak: 440,
-      hemiGok: 0xe9f2fc, hemiZemin: 0x94a6b9, hemiGuc: 1.05,
-      gunesRenk: 0xfff1dc, gunesGuc: 1.85, gunesYon: [0.42, 0.66, 0.3],
-      agacRenk: 0x8fa9a4, kayaRenk: 0x9ba6b0, zeminPuruz: 0.68,
-      kar: 2400, yagmur: 0, su: false
+      gokUst: 0x4f79b4, gokUfuk: 0xdbe6f2, sis: 0xc9d8e8, sisYakin: 45, sisUzak: 520,
+      hemiGok: 0xe9f2fc, hemiZemin: 0x8fa2b6, hemiGuc: 0.80,
+      gunesRenk: 0xfff1dc, gunesGuc: 2.10, gunesYon: [0.42, 0.60, 0.30],
+      agacRenk: 0x8fa9a4, kayaRenk: 0x9ba6b0, zeminPuruz: 0.86,
+      kar: 2600, yagmur: 0, su: false,
+      agacKar: true, dag: true, dagRenk: 0x7f93ab, yolTipi: 'kar'
     },
     camur: {
       gokUst: 0x333d46, gokUfuk: 0x8a9594, sis: 0x7b8788, sisYakin: 25, sisUzak: 300,
-      hemiGok: 0xa9b9bc, hemiZemin: 0x3c4630, hemiGuc: 0.98,
-      gunesRenk: 0xd8e0d6, gunesGuc: 1.25, gunesYon: [0.3, 0.82, 0.24],
+      hemiGok: 0xa9b9bc, hemiZemin: 0x3c4630, hemiGuc: 0.72,
+      gunesRenk: 0xd8e0d6, gunesGuc: 1.55, gunesYon: [0.3, 0.82, 0.24],
       agacRenk: 0x2c4a2c, kayaRenk: 0x6d746f, zeminPuruz: 0.9,
-      kar: 0, yagmur: 2000, su: true
+      kar: 0, yagmur: 2000, su: true,
+      agacKar: false, dag: true, dagRenk: 0x3c4a3e, yolTipi: 'camur'
     },
     sehir: {
       gokUst: 0x0c1630, gokUfuk: 0xd8773a, sis: 0x2a3550, sisYakin: 70, sisUzak: 500,
       hemiGok: 0x4b5f8f, hemiZemin: 0x23262e, hemiGuc: 0.6,
       gunesRenk: 0xa8c2ff, gunesGuc: 0.78, gunesYon: [-0.38, 0.56, 0.5],
       agacRenk: 0x31532c, kayaRenk: 0x5e6660, zeminPuruz: 0.85,
-      kar: 0, yagmur: 0, su: false
+      kar: 0, yagmur: 0, su: false,
+      agacKar: false, dag: false, dagRenk: 0x2a3550, yolTipi: null
     }
   };
 
@@ -122,6 +125,47 @@ var DY = (function () {
     }
     var t = doku(c, 90);
     t.anisotropy = 8;
+    return t;
+  }
+
+  // Normal haritası: karo döşemeli sinüs dalgalarından türetilir (doku tekrarı dikişsiz)
+  function detayNormalDokusu() {
+    var N = 128, c = kanvas(N, N), g = c.getContext('2d');
+    var im = g.createImageData(N, N), d = im.data;
+    var s = 90210;
+    function rnd() { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }
+    var dalgalar = [];
+    for (var i = 0; i < 14; i++) {
+      var fx = Math.round((rnd() * 2 - 1) * 9), fy = Math.round((rnd() * 2 - 1) * 9);
+      if (fx === 0 && fy === 0) fx = 1;
+      dalgalar.push({ fx: fx, fy: fy, a: 0.5 + rnd(), p: rnd() * 6.2832 });
+    }
+    function yuk(x, y) {
+      var v = 0;
+      for (var i = 0; i < dalgalar.length; i++) {
+        var w = dalgalar[i];
+        v += w.a * Math.sin(6.2832 * (w.fx * x + w.fy * y) / N + w.p);
+      }
+      return v;
+    }
+    var guclu = 2.4;
+    for (var y = 0; y < N; y++) {
+      for (var x = 0; x < N; x++) {
+        var hl = yuk((x - 1 + N) % N, y), hr = yuk((x + 1) % N, y);
+        var hu = yuk(x, (y - 1 + N) % N), hd = yuk(x, (y + 1) % N);
+        var nx = (hl - hr) * guclu, ny = (hu - hd) * guclu, nz = 1;
+        var l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        var k = (y * N + x) * 4;
+        d[k] = (nx / l * 0.5 + 0.5) * 255;
+        d[k + 1] = (ny / l * 0.5 + 0.5) * 255;
+        d[k + 2] = (nz / l * 0.5 + 0.5) * 255;
+        d[k + 3] = 255;
+      }
+    }
+    g.putImageData(im, 0, 0);
+    var t = new T.CanvasTexture(c);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(90, 90);
     return t;
   }
 
@@ -300,7 +344,7 @@ var DY = (function () {
     geo.computeVertexNormals();
     var mat = new T.MeshStandardMaterial({
       vertexColors: true, roughness: ayar.zeminPuruz, metalness: 0.02,
-      map: detayDokusu()
+      map: detayDokusu(), normalMap: detayNormalDokusu(), normalScale: new T.Vector2(0.75, 0.75)
     });
     var m = new T.Mesh(geo, mat);
     m.receiveShadow = true;
@@ -325,7 +369,16 @@ var DY = (function () {
     var gG = new T.InstancedMesh(govdeGeo, govdeMat, liste.length);
     var gT = new T.InstancedMesh(tepeGeo, tepeMat, liste.length);
     var gT2 = new T.InstancedMesh(tepe2Geo, tepeMat, liste.length);
-    gG.castShadow = false; gT.castShadow = true; gT2.castShadow = false;
+    gG.castShadow = false; gT.castShadow = true; gT2.castShadow = true;
+    // karlı haritada tepelerin üstüne kar şapkası
+    var gK = null;
+    if (ayar.agacKar) {
+      var karGeo = new T.ConeGeometry(0.70, 1.40, 7);
+      karGeo.translate(0, 5.18, 0);
+      var karMat = new T.MeshStandardMaterial({ color: 0xf3f8fe, roughness: 0.82, flatShading: true });
+      gK = new T.InstancedMesh(karGeo, karMat, liste.length);
+      gK.castShadow = false;
+    }
 
     var m = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3();
     var rnd = FZ.karistir;
@@ -339,10 +392,12 @@ var DY = (function () {
       s.set(ol, ol * (0.85 + rnd(i, arazi.tohum, 11) * 0.4), ol);
       m.compose(p, q, s);
       gG.setMatrixAt(i, m); gT.setMatrixAt(i, m); gT2.setMatrixAt(i, m);
+      if (gK) gK.setMatrixAt(i, m);
     }
     gG.instanceMatrix.needsUpdate = true; gT.instanceMatrix.needsUpdate = true; gT2.instanceMatrix.needsUpdate = true;
     var grup = new T.Group();
     grup.add(gG, gT, gT2);
+    if (gK) { gK.instanceMatrix.needsUpdate = true; grup.add(gK); }
     return grup;
   }
 
@@ -564,6 +619,140 @@ var DY = (function () {
     return grup;
   }
 
+  // ------------------------------------------------------------------ yol şeridi (kar/çamur)
+  function yolDokusu(ayar) {
+    var c = kanvas(128, 256), g = c.getContext('2d');
+    var s = 31337;
+    function rnd() { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }
+    var kar = ayar.yolTipi !== 'camur';
+    g.clearRect(0, 0, 128, 256);
+    var grd = g.createLinearGradient(0, 0, 128, 0);
+    if (kar) {
+      grd.addColorStop(0.00, 'rgba(220,230,242,0)');
+      grd.addColorStop(0.10, 'rgba(210,222,236,0.45)');
+      grd.addColorStop(0.24, 'rgba(146,164,188,0.85)');
+      grd.addColorStop(0.34, 'rgba(196,210,228,0.88)');
+      grd.addColorStop(0.50, 'rgba(228,237,247,0.90)');
+      grd.addColorStop(0.66, 'rgba(196,210,228,0.88)');
+      grd.addColorStop(0.76, 'rgba(146,164,188,0.85)');
+      grd.addColorStop(0.90, 'rgba(210,222,236,0.45)');
+      grd.addColorStop(1.00, 'rgba(220,230,242,0)');
+    } else {
+      grd.addColorStop(0.00, 'rgba(58,42,28,0)');
+      grd.addColorStop(0.12, 'rgba(62,45,30,0.55)');
+      grd.addColorStop(0.28, 'rgba(38,26,17,0.92)');
+      grd.addColorStop(0.50, 'rgba(74,54,36,0.92)');
+      grd.addColorStop(0.72, 'rgba(38,26,17,0.92)');
+      grd.addColorStop(0.88, 'rgba(62,45,30,0.55)');
+      grd.addColorStop(1.00, 'rgba(58,42,28,0)');
+    }
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 128, 256);
+    // ince doku çizgileri
+    for (var i = 0; i < 260; i++) {
+      var x = rnd() * 128, y = rnd() * 256, l = 6 + rnd() * 30;
+      g.fillStyle = kar
+        ? (rnd() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(120,140,164,0.10)')
+        : (rnd() < 0.5 ? 'rgba(20,12,6,0.18)' : 'rgba(120,92,60,0.14)');
+      g.fillRect(x, y, 1 + rnd() * 2, l);
+    }
+    // lastik diş izleri
+    for (var r = 0; r < 2; r++) {
+      var cx = r === 0 ? 38 : 90;
+      for (var y2 = 0; y2 < 256; y2 += 8) {
+        g.fillStyle = kar ? 'rgba(255,255,255,0.22)' : 'rgba(14,9,4,0.34)';
+        g.fillRect(cx - 7, y2 + (rnd() * 3 | 0), 14, 2);
+      }
+    }
+    var t = new T.CanvasTexture(c);
+    t.wrapS = T.ClampToEdgeWrapping;
+    t.wrapT = T.RepeatWrapping;
+    t.colorSpace = T.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+
+  function yolSerit(arazi, ayar) {
+    var yol = arazi.yol;
+    if (!yol || yol.length < 3) return null;
+    var n = yol.length, gen = 5.2;
+    var pos = [], uv = [], idx = [];
+    var uzunluk = 0, onceki = null;
+    for (var i = 0; i <= n; i++) {
+      var a = yol[i % n], b = yol[(i + 1) % n], o = yol[(i - 1 + n) % n];
+      var dx = b[0] - o[0], dz = b[1] - o[1];
+      var l = Math.sqrt(dx * dx + dz * dz) || 1;
+      dx /= l; dz /= l;
+      var nx = -dz, nz = dx;
+      var x = a[0], z = a[1];
+      if (onceki) uzunluk += Math.hypot(x - onceki[0], z - onceki[1]);
+      onceki = [x, z];
+      var solx = x + nx * gen / 2, solz = z + nz * gen / 2;
+      var sagx = x - nx * gen / 2, sagz = z - nz * gen / 2;
+      pos.push(solx, arazi.yukseklik(solx, solz) + 0.07, solz);
+      pos.push(sagx, arazi.yukseklik(sagx, sagz) + 0.07, sagz);
+      uv.push(0, uzunluk / 9);
+      uv.push(1, uzunluk / 9);
+    }
+    for (var j = 0; j < n; j++) {
+      var k = j * 2;
+      idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+    }
+    var geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    var mat = new T.MeshStandardMaterial({
+      map: yolDokusu(ayar), transparent: true, roughness: 0.88, metalness: 0,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    });
+    var m = new T.Mesh(geo, mat);
+    m.receiveShadow = true;
+    return m;
+  }
+
+  // ------------------------------------------------------------------ uzak dağ silüeti
+  function daglar(arazi, ayar) {
+    if (!ayar.dag) return null;
+    var rnd = FZ.karistir;
+    var adet = 42;
+    var geo = new T.ConeGeometry(1, 1, 5, 1);
+    geo.translate(0, 0.5, 0);
+    var sis = new T.Color(ayar.sis);
+    var taban = new T.Color(ayar.dagRenk).lerp(sis, 0.62);
+    var karLeke = new T.Color(0xffffff).lerp(sis, 0.42);
+    var mat = new T.MeshStandardMaterial({ color: taban.getHex(), roughness: 1, metalness: 0, flatShading: true, fog: false });
+    var matKar = new T.MeshStandardMaterial({ color: karLeke.getHex(), roughness: 1, metalness: 0, flatShading: true, fog: false });
+    var im = new T.InstancedMesh(geo, mat, adet);
+    var imKar = ayar.agacKar ? new T.InstancedMesh(geo, matKar, adet) : null;
+    var m = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3();
+    var q0 = new T.Quaternion();
+    for (var i = 0; i < adet; i++) {
+      var aci = (i / adet) * Math.PI * 2 + rnd(i, arazi.tohum, 3) * 0.14;
+      var r = 520 + rnd(i, arazi.tohum, 5) * 110;
+      var h = 85 + rnd(i, arazi.tohum, 7) * 120;
+      var gr = 80 + rnd(i, arazi.tohum, 9) * 70;
+      p.set(Math.cos(aci) * r, -28, Math.sin(aci) * r);
+      q.setFromAxisAngle(new T.Vector3(0, 1, 0), rnd(i, arazi.tohum, 11) * 6.28);
+      s.set(gr, h, gr);
+      m.compose(p, q, s);
+      im.setMatrixAt(i, m);
+      if (imKar) {
+        // kar başlığı: aynı dağın üst %30'u
+        s.set(gr * 0.34, h * 0.34, gr * 0.34);
+        p.set(Math.cos(aci) * r, -28 + h * 0.66, Math.sin(aci) * r);
+        m.compose(p, q, s);
+        imKar.setMatrixAt(i, m);
+      }
+    }
+    im.instanceMatrix.needsUpdate = true;
+    var grup = new T.Group();
+    grup.add(im);
+    if (imKar) { imKar.instanceMatrix.needsUpdate = true; grup.add(imKar); }
+    return grup;
+  }
+
   // ------------------------------------------------------------------ kapılar
   function kapilar(arazi, sahne) {
     var grup = new T.Group();
@@ -593,12 +782,16 @@ var DY = (function () {
       var sutun = new T.Mesh(new T.CylinderGeometry(0.9, 1.4, 46, 10, 1, true), isikMat);
       sutun.position.y = 23;
       g.add(sutun);
-      var yazi = new T.Mesh(new T.PlaneGeometry(4.2, 1.05), new T.MeshBasicMaterial({
-        map: tabelaDokusu('KAPI ' + (i + 1)), transparent: true, side: T.DoubleSide
-      }));
-      yazi.position.set(0, 5.9, 0);
-      yazi.rotation.y = k.aci + Math.PI / 2;
-      g.add(yazi);
+      // tabela: iki yüz (ön/arka) — hangi taraftan bakılırsa bakılsın yazı düz okunur
+      var tabelaD = tabelaDokusu('KAPI ' + (i + 1));
+      var tabelaM = new T.MeshBasicMaterial({ map: tabelaD, transparent: true });
+      var ty = 5.9, tdx = Math.cos(k.aci), tdz = -Math.sin(k.aci);
+      for (var ys = -1; ys <= 1; ys += 2) {
+        var yazi = new T.Mesh(new T.PlaneGeometry(4.2, 1.05), tabelaM);
+        yazi.position.set(tdx * 0.04 * ys, ty, tdz * 0.04 * ys);
+        yazi.rotation.y = k.aci + Math.PI / 2 * ys;
+        g.add(yazi);
+      }
       g.position.set(k.x, y, k.z);
       grup.add(g);
       liste.push({ grup: g, sutun: sutun });
@@ -680,6 +873,7 @@ var DY = (function () {
     gunes.shadow.mapSize.set(gb, gb);
     var sc = gunes.shadow.camera;
     sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 1; sc.far = 320;
+    sc.updateProjectionMatrix();          // sınırlar ancak bununla etkin olur (yoksa ±5 m kalır)
     gunes.shadow.bias = -0.0005;
     gunes.shadow.normalBias = 0.05;
     sahne.add(gunes);
@@ -703,6 +897,12 @@ var DY = (function () {
     if (agac) sahne.add(agac);
     var kaya = kayalar(arazi, ayar);
     if (kaya) sahne.add(kaya);
+    if (ayar.yolTipi) {
+      var serit = yolSerit(arazi, ayar);
+      if (serit) sahne.add(serit);
+    }
+    var dag = daglar(arazi, ayar);
+    if (dag) sahne.add(dag);
     if (harita === 'sehir') sahne.add(sehirKur(sahne, arazi, ayar, kalite));
     else {
       var kul = kulubeler(arazi);

@@ -1,0 +1,9 @@
+{
+  "kod": 10003,
+  "ad": "1.2.0",
+  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.2.0/Offroad-1.2.0.apk",
+  "sha256": "77a7a639bbffbeefcd5bfb4d4c7535377d55691a28b69894145fc0200eef4430",
+  "zorunlu": true,
+  "yayin": "2026-12-20",
+  "notlar": "• GRAFİK YENİLEME: teker boşlukları gövdeye oyulmuş yeni SUV modeli (belirgin çamurluklar, daralan tavan, yumuşak kenarlar).\n• Gölgeler artık gerçekten çalışıyor (gölge kamerası 110 m alanı kapsıyor) + aracın altına yumuşak kontak gölgesi.\n• Zemine kabartma hissi veren normal haritası; kar/çamur haritalarında tekerlek izli yol şeridi.\n• Ufukta dağ silüeti (karlı haritada karla kaplı), karlı ağaçlarda kar şapkası.\n• Sinematik vinyet; kapı tabelaları iki yüzlü — artık her yönden düz okunuyor (eskiden \"KAPI\" ayna yazıyordu).\n• Işık/parlaklık dengesi yenilendi (daha az yıkanmış kar, daha kontrastlı güneş).\n• Not: 1.0.x/1.1.0 kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — \"GitHub'dan İndir\" tarayıcıyı açar."
+}

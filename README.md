@@ -8,7 +8,7 @@ APK'yı kullanıcı kendisi indirip kurar.
 | | |
 |---|---|
 | Paket | `dev.obrix.offroad` |
-| Sürüm | 1.1.0 (versionCode 10002) |
+| Sürüm | 1.2.0 (versionCode 10003) |
 | Min / hedef SDK | 26 / 34 |
 | Boyut | ~300 KB (arayüz + three.js gömülü) |
 | Görünüm | Yatay (landscape) |
@@ -30,6 +30,11 @@ APK'yı kullanıcı kendisi indirip kurar.
 - **Vinç** (🪝): ileri yöndeki en yakın ağaca halat atar, aracı çeker.
 - Prosedürel SUV görünümü (gövde profili, camlar, tekerler, jantlar, tavan ışık çubuğu, farlar, stoplar),
   **gerçek spotlight farlar**, teker izleri (kar/çamur), kar tozu / çamur sıçraması / egzoz dumanı.
+- **1.2.0 grafik yenilemesi**: teker boşlukları gövdeye oyulmuş yeni SUV profili (belirgin çamurluklar,
+  daralan tavan, bevel), ekstrüzyon gölge + **kontak gölgesi (blob)**, gerçek gölge haritası (gölge kamerası 110 m alanı kapsıyor),
+  zemine normal haritası, kar/çamur yolunda **tekerlek izli yol şeridi**, ufukta **dağ silüeti**, karlı ağaçlarda kar şapkası,
+  sinematik vinyet; kapı tabelaları iki yüzlü (hangi taraftan bakarsan düz okunur).
+- Araç görselleri: `docs/arac-on.png`, `docs/arac-yan.png`, `docs/arac-arka.png`.
 - **WebAudio ile sentezlenen sesler** (dosya yok): motor devrine göre ses, yol gürültüsü, kar çıtırtısı,
   çamur şapırtısı, rüzgâr, korna, çarpma, vinç.
 

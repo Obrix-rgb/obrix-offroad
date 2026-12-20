@@ -63,6 +63,9 @@ Test: `tools/test_fizik.js` — 47 kontrol (kararlılık, sürüş, fren, geri, 
   `AYARLAR`'ı değiştirmez. `VARSAYILAN_ZAMAN`: kar/camur → gunduz, sehir → aksam.
 - `kaliteUygula(d, kalite)`: gölge haritası boyutu (512/1024/2048, gerekirse yeniden yaratılır), yağış çizim aralığı.
 - `kur(renderer, arazi, kalite, zaman)`: sahneyi `zamanAyar` sonucuna göre kurar.
+- **1.2.0 grafik**: `detayNormalDokusu()` (karo döşemeli sinüs dalgalarından türetilen, dikişsiz normal haritası — zeminde `normalMap`),
+  `yolDokusu`/`yolSerit` (arazi.yol boyunca `BufferGeometry` şerit, teker izleri, `polygonOffset`), `daglar` (42 InstancedMesh koni + kar başlığı, ufukta 520–630 m),
+  `agaclar` kar şapkası (`ayar.agacKar`), `gunes.shadow.camera` sınırlarından sonra **`sc.updateProjectionMatrix()`** (yoksa ±5 m'de kalıyordu — gölge yoktu).
 - `araziMesh`: PlaneGeometry(800, 800, 160, 160), köşe yükseklikleri + köşe renkleri (yüzey rengi × fbm lekesi,
   yamaç koyulaştırma), detay dokusu, `computeVertexNormals`.
 - Ağaçlar: 3 InstancedMesh (gövde + 2 koni); kayalar: InstancedMesh icosahedron.
@@ -77,6 +80,8 @@ Test: `tools/test_fizik.js` — 47 kontrol (kararlılık, sürüş, fren, geri, 
 
 - `PROFIL` (z,y) noktaları → `ExtrudeGeometry` gövde; camlar, ızgara, farlar, stoplar, aynalar, tavan rafı,
   ışık çubuğu, snorkel, yedek lastik, egzoz, çamurluk kaşları.
+- **1.2.0**: `PROFIL` içine tekerlek boşlukları oyuldu (gövde artık tekerleklerin üstünden geçiyor), üst kısımda tumblehome (`y > 0.42` → x daralması),
+  `blobDokusu()` kontak gölgesi (gövdeyle eğilen yumuşak elips), rötuşlanmış malzeme pürüzleri, bevel 3 segment.
 - `tekerYap`: lastik silindiri + jant + göbek + 5 kol; `grup.rotation.y` direksiyon, `don.rotation.x` dönüş.
 - `guncelle(g, a)`: gövde konumu/quaternion, teker askı yüksekliği (`baglantiY − (s0 − sik)`) ve dönüşü, stop ışığı.
 - Kendi aracında 2 SpotLight far; diğerlerinde yok (görsel ampul yeterli).

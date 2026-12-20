@@ -146,8 +146,30 @@ ok('yükleniyor kapandı', el('yukleniyor').classList.contains('gizli'));
 console.log('== Zaman ayarları (dunya.js)');
 ok('sehir gece → yıldızlı cephe', DY.zamanAyar('sehir', 'gece').yildiz === 1 && DY.zamanAyar('sehir', 'gece').cephe === 'gece');
 ok('kar gündüz yıldızsız, akşam yıldızlı', DY.zamanAyar('kar', 'gunduz').yildiz === 0 && DY.zamanAyar('kar', 'aksam').yildiz > 0);
-ok('zamanAyar temel AYARLAR’ı bozmaz', DY.AYARLAR.sehir.gokUst === 0x0c1630 && DY.AYARLAR.kar.gunesGuc === 1.85);
+ok('zamanAyar temel AYARLAR’ı bozmaz', DY.AYARLAR.sehir.gokUst === 0x0c1630 && DY.AYARLAR.kar.gunesGuc === 2.10);
+ok('zamanAyar yol/dag alanlarını taşır', DY.zamanAyar('kar', 'gece').yolTipi === 'kar' && DY.zamanAyar('kar', 'gece').dag === true && DY.zamanAyar('sehir', 'gece').yolTipi === null && DY.zamanAyar('sehir', 'gece').dag === false);
 ok('her harita için 3 zaman', DY.ZAMANLAR.length === 3 && DY.VARSAYILAN_ZAMAN.sehir === 'aksam');
+
+console.log('== Gölge kamerası ve görsel katmanlar (dunya.js)');
+{
+  const araziK = new FZ.Arazi('kar', 4242);
+  const d = DY.kur(new T.WebGLRenderer(), araziK, 2, 'gunduz');
+  const sc = d.gunes.shadow.camera;
+  ok('gölge kamerası 110 m alanı kapsıyor', sc.left === -55 && sc.right === 55 && sc.top === 55 && sc.bottom === -55);
+  ok('gölge projeksiyonu güncellendi (updateProjectionMatrix)', Math.abs(sc.projectionMatrix.elements[0] - 2 / 110) < 1e-6, String(sc.projectionMatrix.elements[0]));
+  ok('yüksek kalite → gölge haritası 2048', d.gunes.shadow.mapSize.x === 2048);
+  ok('kar haritası: yol şeridi + dağlar + kar şapkalı ağaç', d.ayar.yolTipi === 'kar' && d.ayar.dag === true && d.ayar.agacKar === true);
+  let yolSeritVar = false, dagVar = false;
+  d.sahne.traverse(o => { if (o.isMesh && o.material && o.material.map && o.material.transparent && o.material.roughness === 0.88) yolSeritVar = true; if (o.isInstancedMesh && o.count === 42) dagVar = true; });
+  ok('sahnede yol şeridi mesh’i var', yolSeritVar);
+  ok('sahnede 42 dağdan oluşan silüet var', dagVar);
+  DY.kaliteUygula(d, 0);
+  ok('kalite 0 → gölge 512', d.gunes.shadow.mapSize.x === 512);
+  DY.yokEt(d);
+  const dS = DY.kur(new T.WebGLRenderer(), new FZ.Arazi('sehir', 7), 1, 'gece');
+  ok('şehirde yol şeridi ve dağ yok', dS.ayar.yolTipi === null && dS.ayar.dag === false);
+  DY.yokEt(dS);
+}
 
 console.log('== Tek başına oyun');
 el('tekBasla').dispatch('click');

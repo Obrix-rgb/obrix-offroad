@@ -11,7 +11,8 @@ var DY = (function () {
       gunesRenk: 0xfff1dc, gunesGuc: 2.10, gunesYon: [0.42, 0.60, 0.30],
       agacRenk: 0x8fa9a4, kayaRenk: 0x9ba6b0, zeminPuruz: 0.86,
       kar: 2600, yagmur: 0, su: false,
-      agacKar: true, dag: true, dagRenk: 0x7f93ab, yolTipi: 'kar'
+      agacKar: true, dag: true, dagRenk: 0x7f93ab, yolTipi: 'kar',
+      bulut: 0.55, bulutRenk: 0xf2f6fb, zeminRenk: 0xc6d3e2
     },
     camur: {
       gokUst: 0x333d46, gokUfuk: 0x8a9594, sis: 0x7b8788, sisYakin: 25, sisUzak: 300,
@@ -19,7 +20,8 @@ var DY = (function () {
       gunesRenk: 0xd8e0d6, gunesGuc: 1.55, gunesYon: [0.3, 0.82, 0.24],
       agacRenk: 0x2c4a2c, kayaRenk: 0x6d746f, zeminPuruz: 0.9,
       kar: 0, yagmur: 2000, su: true,
-      agacKar: false, dag: true, dagRenk: 0x3c4a3e, yolTipi: 'camur'
+      agacKar: false, dag: true, dagRenk: 0x3c4a3e, yolTipi: 'camur',
+      bulut: 0.85, bulutRenk: 0xb4bec4, zeminRenk: 0x39402f
     },
     sehir: {
       gokUst: 0x0c1630, gokUfuk: 0xd8773a, sis: 0x2a3550, sisYakin: 70, sisUzak: 500,
@@ -27,7 +29,8 @@ var DY = (function () {
       gunesRenk: 0xa8c2ff, gunesGuc: 0.78, gunesYon: [-0.38, 0.56, 0.5],
       agacRenk: 0x31532c, kayaRenk: 0x5e6660, zeminPuruz: 0.85,
       kar: 0, yagmur: 0, su: false,
-      agacKar: false, dag: false, dagRenk: 0x2a3550, yolTipi: null
+      agacKar: false, dag: false, dagRenk: 0x2a3550, yolTipi: null,
+      bulut: 0.35, bulutRenk: 0xf6e6d8, zeminRenk: 0x23262d
     }
   };
 
@@ -45,36 +48,42 @@ var DY = (function () {
       aksam: {
         gokUst: 0x27365e, gokUfuk: 0xe08a55, sis: 0x6e6c7e, sisYakin: 40, sisUzak: 400,
         hemiGok: 0x8f97b6, hemiZemin: 0x565a66, hemiGuc: 0.60,
-        gunesRenk: 0xffb271, gunesGuc: 0.85, gunesYon: [-0.66, 0.18, 0.30], yildiz: 0.30
+        gunesRenk: 0xffb271, gunesGuc: 0.85, gunesYon: [-0.66, 0.18, 0.30], yildiz: 0.30,
+        bulut: 0.60, bulutRenk: 0xffb484, zeminRenk: 0x5b5f6e
       },
       gece: {
         gokUst: 0x04070f, gokUfuk: 0x18233c, sis: 0x0c1322, sisYakin: 30, sisUzak: 300,
         hemiGok: 0x2c3a58, hemiZemin: 0x141a24, hemiGuc: 0.30,
-        gunesRenk: 0x9fb8ff, gunesGuc: 0.30, gunesYon: [0.30, 0.75, 0.25], yildiz: 1.0
+        gunesRenk: 0x9fb8ff, gunesGuc: 0.30, gunesYon: [0.30, 0.75, 0.25], yildiz: 1.0,
+        bulut: 0.45, bulutRenk: 0x27314a, zeminRenk: 0x1b2230
       }
     },
     camur: {
       aksam: {
         gokUst: 0x2a2f36, gokUfuk: 0xa5764f, sis: 0x6c6458, sisYakin: 22, sisUzak: 280,
         hemiGok: 0x9d8f80, hemiZemin: 0x2e3424, hemiGuc: 0.58,
-        gunesRenk: 0xe8a86a, gunesGuc: 0.68, gunesYon: [-0.55, 0.20, 0.30], yildiz: 0.20
+        gunesRenk: 0xe8a86a, gunesGuc: 0.68, gunesYon: [-0.55, 0.20, 0.30], yildiz: 0.20,
+        bulut: 0.85, bulutRenk: 0xd09c74, zeminRenk: 0x2e3324
       },
       gece: {
         gokUst: 0x05080d, gokUfuk: 0x1d2733, sis: 0x0a1016, sisYakin: 18, sisUzak: 220,
         hemiGok: 0x35455c, hemiZemin: 0x151a18, hemiGuc: 0.30,
-        gunesRenk: 0xa8c2ff, gunesGuc: 0.26, gunesYon: [0.25, 0.80, 0.30], yildiz: 0.80
+        gunesRenk: 0xa8c2ff, gunesGuc: 0.26, gunesYon: [0.25, 0.80, 0.30], yildiz: 0.80,
+        bulut: 0.70, bulutRenk: 0x28313c, zeminRenk: 0x161b19
       }
     },
     sehir: {
       gunduz: {
         gokUst: 0x3f73a8, gokUfuk: 0xc4d9ec, sis: 0xa8bdd2, sisYakin: 80, sisUzak: 520,
         hemiGok: 0xcfe2f5, hemiZemin: 0x3a3f47, hemiGuc: 1.00,
-        gunesRenk: 0xfff0d8, gunesGuc: 1.65, gunesYon: [0.45, 0.62, 0.32], yildiz: 0, cephe: 'gunduz', hale: 0.25
+        gunesRenk: 0xfff0d8, gunesGuc: 1.65, gunesYon: [0.45, 0.62, 0.32], yildiz: 0, cephe: 'gunduz', hale: 0.25,
+        bulut: 0.30, bulutRenk: 0xf0f4f8, zeminRenk: 0x3a3e46
       },
       gece: {
         gokUst: 0x03060f, gokUfuk: 0x151d33, sis: 0x0b101c, sisYakin: 55, sisUzak: 420,
         hemiGok: 0x2a3554, hemiZemin: 0x12151c, hemiGuc: 0.32,
-        gunesRenk: 0x9fb8ff, gunesGuc: 0.30, gunesYon: [-0.30, 0.70, 0.45], yildiz: 1.0, cephe: 'gece', hale: 1.0
+        gunesRenk: 0x9fb8ff, gunesGuc: 0.30, gunesYon: [-0.30, 0.70, 0.45], yildiz: 1.0, cephe: 'gece', hale: 1.0,
+        bulut: 0.35, bulutRenk: 0x1f2740, zeminRenk: 0x12141a
       }
     }
   };
@@ -88,6 +97,9 @@ var DY = (function () {
     if (ek) for (var k2 in ek) sonuc[k2] = ek[k2];
     if (sonuc.yildiz === undefined) sonuc.yildiz = 0;
     if (sonuc.hale === undefined) sonuc.hale = 0.85;
+    if (sonuc.bulut === undefined) sonuc.bulut = 0.4;
+    if (sonuc.bulutRenk === undefined) sonuc.bulutRenk = 0xf0f4f8;
+    if (sonuc.zeminRenk === undefined) sonuc.zeminRenk = sonuc.sis;
     return sonuc;
   }
 
@@ -167,6 +179,99 @@ var DY = (function () {
     t.wrapS = t.wrapT = T.RepeatWrapping;
     t.repeat.set(90, 90);
     return t;
+  }
+
+  // ---- katman dokuları: kar / çamur / kaya / çimen — arazi shader'ında splat ile karıştırılır.
+  // Gri tonlu detay çarpanıdır (ortalama ~0.93); renk vertex color'dan gelir.
+  function katmanDokusu(tur, tohum) {
+    var N = 128, c = kanvas(N, N), g = c.getContext('2d');
+    var im = g.createImageData(N, N), d = im.data;
+    var s = (tohum | 0) >>> 0;
+    function rnd() { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }
+    // dikişsiz değer gürültüsü (periyodik ızgara)
+    function izgara(p) {
+      var gr = new Float32Array(p * p);
+      for (var i = 0; i < gr.length; i++) gr[i] = rnd();
+      return gr;
+    }
+    function ornek(gr, p, x, y) {
+      var fx = x / N * p, fy = y / N * p;
+      var x0 = Math.floor(fx), y0 = Math.floor(fy);
+      var tx = fx - x0, ty = fy - y0;
+      tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+      var x1 = (x0 + 1) % p, y1 = (y0 + 1) % p;
+      x0 = x0 % p; y0 = y0 % p;
+      var a = gr[y0 * p + x0], b = gr[y0 * p + x1], c2 = gr[y1 * p + x0], d2 = gr[y1 * p + x1];
+      return (a * (1 - tx) + b * tx) * (1 - ty) + (c2 * (1 - tx) + d2 * tx) * ty;
+    }
+    var g4 = izgara(4), g8 = izgara(8), g16 = izgara(16), g32 = izgara(32);
+    for (var y = 0; y < N; y++) {
+      for (var x = 0; x < N; x++) {
+        var v = 0.50 * ornek(g4, 4, x, y) + 0.28 * ornek(g8, 8, x, y) + 0.15 * ornek(g16, 16, x, y) + 0.07 * ornek(g32, 32, x, y);
+        var p = 0.97;
+        if (tur === 'kar') {
+          // kabarık yığılmalar + kırpışan buz kristalleri
+          p = 0.90 + v * 0.21;
+          if (rnd() < 0.008) p += 0.12;
+        } else if (tur === 'camur') {
+          // ıslak-topaklı: koyu çukurlar, açık sıvalar
+          p = 0.69 + v * 0.55;
+          if (rnd() < 0.02) p -= 0.12;
+        } else if (tur === 'kaya') {
+          // çatlaklı kaya: ince kırıklar
+          var kirik = Math.abs(ornek(g8, 8, x + 37, y + 11) - ornek(g8, 8, x + 37, y + 12));
+          p = 0.75 + v * 0.34 - Math.min(0.35, kirik * 5.0);
+          if (rnd() < 0.015) p += 0.18;
+        } else {
+          // çimen: yatay eğilmiş lifler (y yönünde seyrek çizgiler)
+          var lif = ornek(g32, 32, x, y) * 0.6 + ornek(g16, 16, x * 0.35, y) * 0.4;
+          p = 0.77 + lif * 0.36;
+        }
+        if (p < 0.35) p = 0.35; if (p > 1.15) p = 1.15;
+        var k = (y * N + x) * 4;
+        var b = Math.round(p * 255);
+        d[k] = b; d[k + 1] = b; d[k + 2] = b; d[k + 3] = 255;
+      }
+    }
+    g.putImageData(im, 0, 0);
+    var tx2 = new T.CanvasTexture(c);
+    tx2.wrapS = tx2.wrapT = T.RepeatWrapping;
+    // bu dokular çarpandır: renk uzayı dönüşümü uygulanmaz (değer doğrudan çarpan)
+    tx2.anisotropy = 4;
+    return tx2;
+  }
+
+  // Arazi katman shader'ı (MeshStandardMaterial'a onBeforeCompile ile enjekte edilir)
+  var SPLAT_FS = 'vec4 orSplat = clamp( vSplat, 0.0, 1.0 );\n'
+    + 'float orTaban = clamp( 1.0 - ( orSplat.x + orSplat.y + orSplat.z + orSplat.w ), 0.0, 1.0 );\n'
+    + 'vec2 orUv = vMapUv;\n'
+    + 'vec3 orDetay = texture2D( map, orUv ).rgb * orTaban;\n'
+    + 'orDetay += texture2D( uKar, orUv * 0.60 ).rgb * orSplat.x;\n'
+    + 'orDetay += texture2D( uCamur, orUv * 0.50 ).rgb * orSplat.y;\n'
+    + 'orDetay += texture2D( uKaya, orUv * 0.80 ).rgb * orSplat.z;\n'
+    + 'orDetay += texture2D( uCimen, orUv * 1.60 ).rgb * orSplat.w;\n'
+    + 'diffuseColor.rgb *= orDetay;\n';
+
+  var SPLAT_ROUGH = 'float roughnessFactor = roughness;\n'
+    + 'roughnessFactor = mix( roughnessFactor, 0.34, clamp( vSplat.y, 0.0, 1.0 ) * 0.85 );\n'
+    + 'roughnessFactor = mix( roughnessFactor, 0.94, clamp( vSplat.x, 0.0, 1.0 ) * 0.60 );\n';
+
+  function splatEkle(mat, dokular) {
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uKar = { value: dokular.kar };
+      shader.uniforms.uCamur = { value: dokular.camur };
+      shader.uniforms.uKaya = { value: dokular.kaya };
+      shader.uniforms.uCimen = { value: dokular.cimen };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec4 aSplat;\nvarying vec4 vSplat;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvSplat = aSplat;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec4 vSplat;\nuniform sampler2D uKar;\nuniform sampler2D uCamur;\nuniform sampler2D uKaya;\nuniform sampler2D uCimen;')
+        .replace('#include <map_fragment>', SPLAT_FS)
+        .replace('#include <roughnessmap_fragment>', SPLAT_ROUGH);
+    };
+    mat.customProgramCacheKey = function () { return 'or-arazi-katman-v1'; };
+    return mat;
   }
 
   function yuvarlakDokusu() {
@@ -275,19 +380,33 @@ var DY = (function () {
         ufuk: { value: new T.Color(ayar.gokUfuk) },
         gunesYon: { value: new T.Vector3(gunesYon[0], gunesYon[1], gunesYon[2]).normalize() },
         gunesRenk: { value: new T.Color(ayar.gunesRenk) },
-        yildiz: { value: ayar.yildiz || 0 }
+        yildiz: { value: ayar.yildiz || 0 },
+        bulut: { value: ayar.bulut === undefined ? 0.4 : ayar.bulut },
+        bulutRenk: { value: new T.Color(ayar.bulutRenk === undefined ? 0xf0f4f8 : ayar.bulutRenk) },
+        zaman: { value: 0 }
       },
       vertexShader: 'varying vec3 vYon; void main(){ vYon = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 ust; uniform vec3 ufuk; uniform vec3 gunesYon; uniform vec3 gunesRenk; uniform float yildiz; varying vec3 vYon;'
+      fragmentShader: 'uniform vec3 ust; uniform vec3 ufuk; uniform vec3 gunesYon; uniform vec3 gunesRenk; uniform float yildiz; uniform float bulut; uniform vec3 bulutRenk; uniform float zaman; varying vec3 vYon;'
         + 'float hash31(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }'
+        + 'float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }'
+        + 'float vnoise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);'
+        + ' return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y); }'
+        + 'float fbm3(vec2 p){ return 0.55 * vnoise(p) + 0.28 * vnoise(p * 2.07 + 4.3) + 0.17 * vnoise(p * 4.11 + 8.7); }'
         + 'void main(){ vec3 y = normalize(vYon); float h = clamp(y.y * 1.15, 0.0, 1.0);'
         + ' vec3 c = mix(ufuk, ust, pow(h, 0.55));'
+        + ' float maske = 0.0;'
+        + ' if (bulut > 0.001) {'
+        + '   vec2 cp = y.xz / (max(y.y, 0.03) + 0.18) * 0.85 + vec2(zaman * 0.012, zaman * 0.007);'
+        + '   float cl = fbm3(cp);'
+        + '   maske = smoothstep(0.46, 0.78, cl) * smoothstep(0.0, 0.12, y.y) * bulut;'
+        + '   c = mix(c, bulutRenk, maske * 0.9);'
+        + ' }'
         + ' float g = max(dot(y, normalize(gunesYon)), 0.0);'
-        + ' c += gunesRenk * (pow(g, 120.0) * 1.1 + pow(g, 10.0) * 0.22);'
+        + ' c += gunesRenk * (pow(g, 120.0) * 1.1 + pow(g, 10.0) * 0.22) * (1.0 - maske * 0.55);'
         + ' if (yildiz > 0.0) {'
         + '   vec3 q = y * 260.0; vec3 f = fract(q) - 0.5; float hh = hash31(floor(q));'
         + '   float b = step(0.993, hh) * (1.0 - smoothstep(0.02, 0.42, length(f)));'
-        + '   c += vec3(0.85, 0.92, 1.0) * b * yildiz * (0.45 + 0.55 * fract(hh * 91.7)) * smoothstep(0.0, 0.08, y.y);'
+        + '   c += vec3(0.85, 0.92, 1.0) * b * yildiz * (0.45 + 0.55 * fract(hh * 91.7)) * smoothstep(0.0, 0.08, y.y) * (1.0 - maske * 0.85);'
         + ' }'
         + ' gl_FragColor = vec4(c, 1.0); }'
     });
@@ -302,16 +421,24 @@ var DY = (function () {
     var gok = gokYap(ayar, gunesYon);
     gok.scale.setScalar(0.05);
     s.add(gok);
-    var zemin = new T.Mesh(new T.CircleGeometry(60, 20), new T.MeshBasicMaterial({ color: ayar.sis }));
+    // zemin: haritanın ortalama yüzey rengi (kar beyazı / çamur yeşili / şehir koyusu) → yansımalar doğru tonlanır
+    var zemin = new T.Mesh(new T.CircleGeometry(70, 24), new T.MeshBasicMaterial({ color: ayar.zeminRenk === undefined ? ayar.sis : ayar.zeminRenk }));
     zemin.rotation.x = -Math.PI / 2;
-    zemin.position.y = -4;
+    zemin.position.y = -3.5;
     s.add(zemin);
+    // ufuk halesi: güneş yönünde sıcak bir ışık lekesi (boya/cam yansımalarında parıltı)
+    var hale = new T.Mesh(new T.SphereGeometry(3.2, 8, 6), new T.MeshBasicMaterial({ color: ayar.gunesRenk }));
+    var gy = new T.Vector3(gunesYon[0], gunesYon[1], gunesYon[2]).normalize();
+    hale.position.set(gy.x * 34, gy.y * 34, gy.z * 34);
+    s.add(hale);
     var rt = pm.fromScene(s, 0.03);
     pm.dispose();
     gok.geometry.dispose();
     gok.material.dispose();
     zemin.geometry.dispose();
     zemin.material.dispose();
+    hale.geometry.dispose();
+    hale.material.dispose();
     return rt;
   }
 
@@ -322,7 +449,9 @@ var DY = (function () {
     geo.rotateX(-Math.PI / 2);
     var pos = geo.attributes.position;
     var renk = new Float32Array(N * N * 3);
-    var h = arazi.h, yz = arazi.yz, YUZEYLER = FZ.YUZEYLER;
+    var h = arazi.h, yz = arazi.yz, YUZEYLER = FZ.YUZEYLER, YZ = FZ.YUZEY;
+    // katman ağırlıkları: x=kar, y=çamur, z=kaya/toprak, w=çimen (asfalt/kaldırım = taban)
+    var splat = new Float32Array(N * N * 4);
     for (var k = 0; k < N * N; k++) {
       pos.setY(k, h[k]);
       var ix = k % N, iz = (k / N) | 0;
@@ -339,12 +468,42 @@ var DY = (function () {
         r *= 0.72; g *= 0.72; b *= 0.72;
       }
       renk[k * 3] = r; renk[k * 3 + 1] = g; renk[k * 3 + 2] = b;
+      var yzv = yz[k];
+      var karW = (yzv === YZ.KAR || yzv === YZ.KAR_YOL) ? 1 : 0;
+      var camurW = (yzv === YZ.CAMUR || yzv === YZ.SU) ? 1 : 0;
+      var kayaW = (yzv === YZ.TOPRAK) ? 1 : 0;
+      var cimenW = (yzv === YZ.CIMEN) ? 1 : 0;
+      // kar üzerinde dik yamaç → kayaya kayar (görsel olarak çıplak taş)
+      if (karW && eg > 0.5) {
+        var kt = Math.min(1, (eg - 0.5) * 2.2);
+        kayaW = kt; karW = 1 - kt;
+      }
+      splat[k * 4] = karW; splat[k * 4 + 1] = camurW; splat[k * 4 + 2] = kayaW; splat[k * 4 + 3] = cimenW;
+    }
+    // 1 geçiş yumuşatma → katman geçişleri keskin olmaz
+    var splat2 = splat.slice();
+    for (var iz2 = 1; iz2 < N - 1; iz2++) {
+      for (var ix2 = 1; ix2 < N - 1; ix2++) {
+        var i0 = iz2 * N + ix2;
+        for (var ch = 0; ch < 4; ch++) {
+          var toplam = splat[i0 * 4 + ch] * 4 + splat[(i0 - 1) * 4 + ch] + splat[(i0 + 1) * 4 + ch]
+            + splat[(i0 - N) * 4 + ch] + splat[(i0 + N) * 4 + ch];
+          splat2[i0 * 4 + ch] = toplam / 8;
+        }
+      }
     }
     geo.setAttribute('color', new T.BufferAttribute(renk, 3));
+    geo.setAttribute('aSplat', new T.BufferAttribute(splat2, 4));
     geo.computeVertexNormals();
     var mat = new T.MeshStandardMaterial({
       vertexColors: true, roughness: ayar.zeminPuruz, metalness: 0.02,
       map: detayDokusu(), normalMap: detayNormalDokusu(), normalScale: new T.Vector2(0.75, 0.75)
+    });
+    splatEkle(mat, {
+      kar: katmanDokusu('kar', 101),
+      camur: katmanDokusu('camur', 202),
+      kaya: katmanDokusu('kaya', 303),
+      cimen: katmanDokusu('cimen', 404)
     });
     var m = new T.Mesh(geo, mat);
     m.receiveShadow = true;
@@ -944,6 +1103,9 @@ var DY = (function () {
     d.zaman += dt;
     d.gok.position.copy(kamera.position);
     d.gok.position.y = 0;
+    if (d.gok.material && d.gok.material.uniforms && d.gok.material.uniforms.zaman) {
+      d.gok.material.uniforms.zaman.value = d.zaman;
+    }
     var cx = kamera.position.x, cy = kamera.position.y, cz = kamera.position.z;
     ruzgar(d.kar, cx, cy, cz, dt, false, d.zaman);
     ruzgar(d.yagmur, cx, cy, cz, dt, true, d.zaman);

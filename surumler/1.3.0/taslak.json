@@ -1,0 +1,9 @@
+{
+  "kod": 10004,
+  "ad": "1.3.0",
+  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.3.0/Offroad-1.3.0.apk",
+  "sha256": "55efaee1ed9ea69719acd354b4051f430b4f531a0a1917f686685a20cdadcae4",
+  "zorunlu": true,
+  "yayin": "2026-12-20",
+  "notlar": "• Gökyüzünde kayan prosedürel bulutlar (fbm); gece bulutların altında yıldızlar sönüyor.\n• Ortam haritası yenilendi: ufukta güneş halesi + haritanın zemin tonu → boya, cam, krom yansımaları gerçekçi.\n• Arazide 4 katmanlı splat: kar / çamur / kaya / çimen dokuları (dikişsiz prosedürel doku atlası, yumuşak geçişler, çamurda düşen pürüz).\n• Araç detayları: jant dudağı + lastik omzu, gündüz farı, ayna sinyali, çamurluk önlüğü, kapı dikişi, ön koruma borusu, kaput havalandırması, yakıt kapağı, anten, ön/arka plaka.\n• Not: 1.0.x/1.1.0/1.2.0 kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — \"GitHub'dan İndir\" tarayıcıyı açar."
+}

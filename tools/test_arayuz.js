@@ -149,6 +149,25 @@ ok('kar gündüz yıldızsız, akşam yıldızlı', DY.zamanAyar('kar', 'gunduz'
 ok('zamanAyar temel AYARLAR’ı bozmaz', DY.AYARLAR.sehir.gokUst === 0x0c1630 && DY.AYARLAR.kar.gunesGuc === 2.10);
 ok('zamanAyar yol/dag alanlarını taşır', DY.zamanAyar('kar', 'gece').yolTipi === 'kar' && DY.zamanAyar('kar', 'gece').dag === true && DY.zamanAyar('sehir', 'gece').yolTipi === null && DY.zamanAyar('sehir', 'gece').dag === false);
 ok('her harita için 3 zaman', DY.ZAMANLAR.length === 3 && DY.VARSAYILAN_ZAMAN.sehir === 'aksam');
+ok('bulut/zemin alanları zaman ayarında', DY.zamanAyar('kar', 'gece').bulut > 0 && DY.zamanAyar('camur', 'gunduz').zeminRenk !== undefined);
+
+console.log('== Arazi katman shader enjeksiyonu');
+{
+  const arazT = new FZ.Arazi('kar', 5);
+  const dT = DY.kur({}, arazT, 2, 'gunduz');
+  const matT = dT.zemin.material;
+  ok('arazi geometrisi aSplat taşıyor', !!dT.zemin.geometry.attributes.aSplat && dT.zemin.geometry.attributes.aSplat.itemSize === 4);
+  ok('onBeforeCompile tanımlı', typeof matT.onBeforeCompile === 'function');
+  const sh = { uniforms: {}, vertexShader: T.ShaderLib.standard.vertexShader, fragmentShader: T.ShaderLib.standard.fragmentShader };
+  matT.onBeforeCompile(sh);
+  ok('vertex shader attributeyi ekledi', /attribute vec4 aSplat;/.test(sh.vertexShader) && /vSplat = aSplat;/.test(sh.vertexShader));
+  ok('fragment shader katmanları karıştırıyor', /orDetay/.test(sh.fragmentShader) && /uniform sampler2D uKar/.test(sh.fragmentShader));
+  ok('map_fragment yerini katman kodu aldı', !/include <map_fragment>/.test(sh.fragmentShader));
+  ok('roughness çamurda düşüyor (ıslak)', /roughnessFactor = mix\( roughnessFactor, 0.34/.test(sh.fragmentShader));
+  ok('uniformlar bağlandı', !!sh.uniforms.uKar && !!sh.uniforms.uCimen);
+  ok('gökyüzü shader bulut içeriyor', /bulut/.test(dT.gok.material.fragmentShader) && dT.gok.material.uniforms.bulut.value === 0.55);
+  DY.yokEt(dT);
+}
 
 console.log('== Gölge kamerası ve görsel katmanlar (dunya.js)');
 {

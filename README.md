@@ -8,7 +8,7 @@ APK'yı kullanıcı kendisi indirip kurar.
 | | |
 |---|---|
 | Paket | `dev.obrix.offroad` |
-| Sürüm | 1.2.0 (versionCode 10003) |
+| Sürüm | 1.3.0 (versionCode 10004) |
 | Min / hedef SDK | 26 / 34 |
 | Boyut | ~300 KB (arayüz + three.js gömülü) |
 | Görünüm | Yatay (landscape) |
@@ -34,6 +34,11 @@ APK'yı kullanıcı kendisi indirip kurar.
   daralan tavan, bevel), ekstrüzyon gölge + **kontak gölgesi (blob)**, gerçek gölge haritası (gölge kamerası 110 m alanı kapsıyor),
   zemine normal haritası, kar/çamur yolunda **tekerlek izli yol şeridi**, ufukta **dağ silüeti**, karlı ağaçlarda kar şapkası,
   sinematik vinyet; kapı tabelaları iki yüzlü (hangi taraftan bakarsan düz okunur).
+- **1.3.0 görsel derinlik**: gökyüzü shaderında **kayan prosedürel bulutlar** (fbm), ortam haritasında ufuk halesi +
+  haritaya göre zemin tonu (boya/cam yansımalarında gerçekçi tonlar); arazide **4 katmanlı splat**: kar / çamur / kaya / çimen
+  dokuları (dikişsiz prosedürel doku atlası, `aSplat` ağırlık kanalı, yumuşatılmış geçişler, çamurda düşen pürüz);
+  araçta **jant dudağı + lastik omzu**, gündüz farı, ayna sinyali, çamurluk önlüğü, kapı dikişi, **ön koruma borusu**,
+  kaput havalandırması, yakıt kapağı, anten, **ön/arka plaka** (iki ayrı yüz, arkada yazı ters dönmez).
 - Araç görselleri: `docs/arac-on.png`, `docs/arac-yan.png`, `docs/arac-arka.png`.
 - **WebAudio ile sentezlenen sesler** (dosya yok): motor devrine göre ses, yol gürültüsü, kar çıtırtısı,
   çamur şapırtısı, rüzgâr, korna, çarpma, vinç.

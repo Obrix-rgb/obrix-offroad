@@ -41,14 +41,30 @@ var AR = (function () {
   function malzemeler() {
     if (MALZ) return MALZ;
     var lastik = new T.MeshStandardMaterial({ color: 0x0c0d0f, roughness: 0.96, metalness: 0.0, map: lastikDokusu() });
-    var jant = new T.MeshStandardMaterial({ color: 0xb9c0c9, roughness: 0.32, metalness: 0.85 });
+    var jant = new T.MeshStandardMaterial({ color: 0xb9c0c9, roughness: 0.30, metalness: 0.9, envMapIntensity: 1.3 });
     var siyah = new T.MeshStandardMaterial({ color: 0x17191d, roughness: 0.74, metalness: 0.18 });
-    var krom = new T.MeshStandardMaterial({ color: 0xd4dae2, roughness: 0.22, metalness: 0.95 });
-    var cam = new T.MeshStandardMaterial({ color: 0x0e1926, roughness: 0.05, metalness: 0.95 });
+    var krom = new T.MeshStandardMaterial({ color: 0xd4dae2, roughness: 0.18, metalness: 0.95, envMapIntensity: 1.5 });
+    var cam = new T.MeshStandardMaterial({ color: 0x0e1926, roughness: 0.04, metalness: 0.95, envMapIntensity: 1.9 });
     var far = new T.MeshStandardMaterial({ color: 0xfff5d6, emissive: 0xfff1c2, emissiveIntensity: 1.3, roughness: 0.3 });
     var stop = new T.MeshStandardMaterial({ color: 0x5a0d0d, emissive: 0xff2d1e, emissiveIntensity: 0.5, roughness: 0.4 });
-    MALZ = { lastik: lastik, jant: jant, siyah: siyah, krom: krom, cam: cam, far: far, stop: stop };
+    var sinyal = new T.MeshStandardMaterial({ color: 0x7a3a08, emissive: 0xff9a1f, emissiveIntensity: 0.9, roughness: 0.4 });
+    MALZ = { lastik: lastik, jant: jant, siyah: siyah, krom: krom, cam: cam, far: far, stop: stop, sinyal: sinyal };
     return MALZ;
+  }
+
+  function plakaDokusu() {
+    var c = document.createElement('canvas');
+    c.width = 128; c.height = 32;
+    var g = c.getContext('2d');
+    g.fillStyle = '#e9eef5'; g.fillRect(0, 0, 128, 32);
+    g.fillStyle = '#1b3a8a'; g.fillRect(0, 0, 12, 32);
+    g.fillStyle = '#101418';
+    g.font = 'bold 20px sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('OBX 06', 70, 17);
+    var t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    return t;
   }
 
   function lastikDokusu() {
@@ -141,6 +157,15 @@ var AR = (function () {
         kol.rotation.x = ang;
         don.add(kol);
       }
+      // jant dış dudağı + lastik omzu (yuvarlak görünüm)
+      var dudak = new T.Mesh(new T.TorusGeometry(0.252, 0.020, 6, 20), m.jant);
+      dudak.position.x = side * 0.166;
+      dudak.rotation.y = Math.PI / 2;
+      don.add(dudak);
+      var omuz = new T.Mesh(new T.TorusGeometry(0.355, 0.058, 6, 20), m.lastik);
+      omuz.position.x = side * 0.145;
+      omuz.rotation.y = Math.PI / 2;
+      don.add(omuz);
     }
     return { grup: grup, don: don };
   }
@@ -156,8 +181,9 @@ var AR = (function () {
     // fırın boya: temiz kaplama (clearcoat) ile parlak
     var boya = new T.MeshPhysicalMaterial({
       color: renk, metalness: 0.55, roughness: 0.34,
-      clearcoat: 1.0, clearcoatRoughness: 0.12, envMapIntensity: 1.1
+      clearcoat: 1.0, clearcoatRoughness: 0.12, envMapIntensity: 1.35
     });
+    var koyuBoya = new T.MeshStandardMaterial({ color: new T.Color(renk).multiplyScalar(0.42), metalness: 0.3, roughness: 0.55 });
 
     // --- ana gövde (teker boşlukları birlikte)
     var ana = new T.Mesh(govdeGeometrisi(), boya);
@@ -316,6 +342,62 @@ var AR = (function () {
     kaburga.position.set(0, 0.645, 1.55);
     kaburga.rotation.x = 0.10;
     govde.add(kaburga);
+
+    // --- 1.3.0 detayları: gündüz farı, ayna sinyali, çamurluk önlüğü, kapı dikişi, koruma borusu, plakalar
+    for (var d1 = -1; d1 <= 1; d1 += 2) {
+      var drl = new T.Mesh(kutu(0.26, 0.032, 0.025), m.far);
+      drl.position.set(d1 * 0.60, 0.005, 2.415);
+      govde.add(drl);
+      var msinyal = new T.Mesh(kutu(0.018, 0.022, 0.09), m.sinyal);
+      msinyal.position.set(d1 * 1.035, 0.645, 0.80);
+      govde.add(msinyal);
+      var onluk1 = new T.Mesh(kutu(0.30, 0.26, 0.03), m.siyah);
+      onluk1.position.set(d1 * 0.84, -0.56, 0.905);
+      govde.add(onluk1);
+      var onluk2 = new T.Mesh(kutu(0.30, 0.26, 0.03), m.siyah);
+      onluk2.position.set(d1 * 0.84, -0.56, -1.845);
+      govde.add(onluk2);
+      var dik1 = new T.Mesh(kutu(0.012, 0.52, 0.02), koyuBoya);
+      dik1.position.set(d1 * 0.872, 0.30, 0.52);
+      govde.add(dik1);
+      var dik2 = new T.Mesh(kutu(0.012, 0.52, 0.02), koyuBoya);
+      dik2.position.set(d1 * 0.872, 0.30, -0.42);
+      govde.add(dik2);
+    }
+    // ön koruma borusu (bull bar)
+    for (var bb = -1; bb <= 1; bb += 2) {
+      var dikme = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.44, 8), m.krom);
+      dikme.position.set(bb * 0.42, -0.10, 2.44);
+      govde.add(dikme);
+    }
+    var boruUst = new T.Mesh(kutu(1.0, 0.06, 0.06), m.krom);
+    boruUst.position.set(0, 0.13, 2.455);
+    govde.add(boruUst);
+    // kaput havalandırmaları
+    for (var hv = -1; hv <= 1; hv += 2) {
+      var hava = new T.Mesh(kutu(0.24, 0.015, 0.12), m.siyah);
+      hava.position.set(hv * 0.30, 0.605, 1.48);
+      hava.rotation.x = 0.06;
+      govde.add(hava);
+    }
+    // yakıt kapağı + anten
+    var kapak = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.02, 14), m.krom);
+    kapak.rotation.z = Math.PI / 2;
+    kapak.position.set(0.868, 0.30, -1.55);
+    govde.add(kapak);
+    var anten = new T.Mesh(new T.CylinderGeometry(0.008, 0.012, 0.75, 5), m.siyah);
+    anten.position.set(-0.60, 1.50, -1.35);
+    anten.rotation.x = -0.18;
+    govde.add(anten);
+    // plakalar (ön/arka) — iki ayrı yüz, arkada yazı ters dönmesin
+    var plakaMat = new T.MeshStandardMaterial({ map: plakaDokusu(), roughness: 0.6 });
+    var plakaOn = new T.Mesh(new T.PlaneGeometry(0.42, 0.105), plakaMat);
+    plakaOn.position.set(0, -0.30, 2.416);
+    govde.add(plakaOn);
+    var plakaArka = new T.Mesh(new T.PlaneGeometry(0.42, 0.105), plakaMat);
+    plakaArka.position.set(0, -0.27, -2.404);
+    plakaArka.rotation.y = Math.PI;
+    govde.add(plakaArka);
 
     // --- tekerler
     var tekerler = [];

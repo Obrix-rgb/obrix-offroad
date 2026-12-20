@@ -66,6 +66,11 @@ Test: `tools/test_fizik.js` — 47 kontrol (kararlılık, sürüş, fren, geri, 
 - **1.2.0 grafik**: `detayNormalDokusu()` (karo döşemeli sinüs dalgalarından türetilen, dikişsiz normal haritası — zeminde `normalMap`),
   `yolDokusu`/`yolSerit` (arazi.yol boyunca `BufferGeometry` şerit, teker izleri, `polygonOffset`), `daglar` (42 InstancedMesh koni + kar başlığı, ufukta 520–630 m),
   `agaclar` kar şapkası (`ayar.agacKar`), `gunes.shadow.camera` sınırlarından sonra **`sc.updateProjectionMatrix()`** (yoksa ±5 m'de kalıyordu — gölge yoktu).
+- **1.3.0**: gökyüzü fragment shader'ına `bulut`/`bulutRenk`/`zaman` uniformları (kayan değer gürültüsü fbm3 ile bulut maskesi; yıldızlar bulutun altında söner).
+  `cevreDoku`: zemin dairesi artık `ayar.zeminRenk` (haritaya göre yansıma tonu) + güneş yönünde parlak hale küresi.
+  `katmanDokusu(tur, tohum)` → kar/çamur/kaya/çimen gri çarpan dokuları (dikişsiz periyodik değer gürültüsü; renk uzayı dönüşümü YOK).
+  `splatEkle(mat, dokular)` → `onBeforeCompile` ile `aSplat` (vec4) ağırlık kanalı: `map_fragment` yerine 5 örneklemeli karıştırma,
+  `roughnessmap_fragment` yerine çamurda pürüz düşürme. `araziMesh` aSplat üretir + 1 geçiş komşu ortalaması.
 - `araziMesh`: PlaneGeometry(800, 800, 160, 160), köşe yükseklikleri + köşe renkleri (yüzey rengi × fbm lekesi,
   yamaç koyulaştırma), detay dokusu, `computeVertexNormals`.
 - Ağaçlar: 3 InstancedMesh (gövde + 2 koni); kayalar: InstancedMesh icosahedron.
@@ -82,6 +87,9 @@ Test: `tools/test_fizik.js` — 47 kontrol (kararlılık, sürüş, fren, geri, 
   ışık çubuğu, snorkel, yedek lastik, egzoz, çamurluk kaşları.
 - **1.2.0**: `PROFIL` içine tekerlek boşlukları oyuldu (gövde artık tekerleklerin üstünden geçiyor), üst kısımda tumblehome (`y > 0.42` → x daralması),
   `blobDokusu()` kontak gölgesi (gövdeyle eğilen yumuşak elips), rötuşlanmış malzeme pürüzleri, bevel 3 segment.
+- **1.3.0**: `tekerYap` jant dudağı + lastik omzu torusları; `plakaDokusu()` (OBX 06); gündüz farı (DRL), ayna sinyali, çamurluk önlüğü,
+  kapı dikişi (koyu boya), ön koruma borusu (krom), kaput havalandırmaları, yakıt kapağı, anten, ön/arka plaka (arkada `rotation.y = π`).
+  `boya.envMapIntensity` 1.35; cam 1.9 / krom 1.5 / jant 1.3.
 - `tekerYap`: lastik silindiri + jant + göbek + 5 kol; `grup.rotation.y` direksiyon, `don.rotation.x` dönüş.
 - `guncelle(g, a)`: gövde konumu/quaternion, teker askı yüksekliği (`baglantiY − (s0 − sik)`) ve dönüşü, stop ışığı.
 - Kendi aracında 2 SpotLight far; diğerlerinde yok (görsel ampul yeterli).

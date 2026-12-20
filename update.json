@@ -1,11 +1,11 @@
 {
   "surum": 1,
-  "kod": 10003,
-  "ad": "1.2.0",
-  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.2.0/Offroad-1.2.0.apk",
-  "sha256": "77a7a639bbffbeefcd5bfb4d4c7535377d55691a28b69894145fc0200eef4430",
+  "kod": 10004,
+  "ad": "1.3.0",
+  "url": "https://github.com/Obrix-rgb/obrix-offroad/releases/download/v1.3.0/Offroad-1.3.0.apk",
+  "sha256": "55efaee1ed9ea69719acd354b4051f430b4f531a0a1917f686685a20cdadcae4",
   "zorunlu": true,
   "yayin": "2026-12-20",
-  "notlar": "• GRAFİK YENİLEME: teker boşlukları gövdeye oyulmuş yeni SUV modeli (belirgin çamurluklar, daralan tavan, yumuşak kenarlar).\n• Gölgeler artık gerçekten çalışıyor (gölge kamerası 110 m alanı kapsıyor) + aracın altına yumuşak kontak gölgesi.\n• Zemine kabartma hissi veren normal haritası; kar/çamur haritalarında tekerlek izli yol şeridi.\n• Ufukta dağ silüeti (karlı haritada karla kaplı), karlı ağaçlarda kar şapkası.\n• Sinematik vinyet; kapı tabelaları iki yüzlü — artık her yönden düz okunuyor (eskiden \"KAPI\" ayna yazıyordu).\n• Işık/parlaklık dengesi yenilendi (daha az yıkanmış kar, daha kontrastlı güneş).\n• Not: 1.0.x/1.1.0 kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — \"GitHub'dan İndir\" tarayıcıyı açar.",
-  "imza": "MEQCIGdtxZ9p0iupapBOonqj+8VkoW6Jg24MnyAspJYyc5BrAiA7QriXy16thSQ4sWVpcYaubKk0Vl+ldSAPr/zQk2ukrA=="
+  "notlar": "• Gökyüzünde kayan prosedürel bulutlar (fbm); gece bulutların altında yıldızlar sönüyor.\n• Ortam haritası yenilendi: ufukta güneş halesi + haritanın zemin tonu → boya, cam, krom yansımaları gerçekçi.\n• Arazide 4 katmanlı splat: kar / çamur / kaya / çimen dokuları (dikişsiz prosedürel doku atlası, yumuşak geçişler, çamurda düşen pürüz).\n• Araç detayları: jant dudağı + lastik omzu, gündüz farı, ayna sinyali, çamurluk önlüğü, kapı dikişi, ön koruma borusu, kaput havalandırması, yakıt kapağı, anten, ön/arka plaka.\n• Not: 1.0.x/1.1.0/1.2.0 kurulu cihazlarda bu sürüm zorunlu güncelleme ekranıyla açılır — \"GitHub'dan İndir\" tarayıcıyı açar.",
+  "imza": "MEQCIGbUjwcJlCD8NLuNlYxA7h7n0LzIeb6T3O363wQUKZuGAiAtkQhifnXLuBLTDEZXb9TYv3o9PWjVbyOSespfud+TBw=="
 }
